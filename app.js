@@ -1317,7 +1317,8 @@ function updateHint() {
 
   const target = state.chars[state.index];
   if (target === undefined) return;
-  const info = state.charMap[target];
+  const yoAsE = isRuYo(target);
+  const info = yoAsE ? { code: 'KeyT', shift: target === 'Ё' } : state.charMap[target];
   if (!info) return;
 
   const finger = FINGER_BY_CODE[info.code] || 'thumb';
@@ -1336,7 +1337,13 @@ function updateHint() {
   coachDot.style.setProperty('--fc', color);
   coachFinger.textContent = f.full;
 
-  if (info.shift) {
+  if (yoAsE) {
+    if (info.shift) {
+      coachSub.textContent = '«Ё» засчитывается как «Е»: удерживайте Shift и нажмите «е»';
+    } else {
+      coachSub.textContent = '«ё» засчитывается как «е» — можно нажать «е» или «ё»';
+    }
+  } else if (info.shift) {
     const side = finger.startsWith('l-') ? 'правой рукой' : 'левой рукой';
     coachSub.textContent = `Удерживайте Shift ${side} и нажмите «${display}»`;
   } else if (target === ' ') {
@@ -1432,8 +1439,18 @@ function stopTimer() {
 
 /* ---------- Проверка нажатия ---------- */
 
+function isRuYo(target) {
+  return state.lang === 'ru' && (target === 'ё' || target === 'Ё');
+}
+
 function isCorrectKeyEvent(e, target, info) {
   if (target === '\n') return e.code === 'Enter';
+  // На русском «ё» засчитывается и при нажатии клавиши «е» (KeyT)
+  if (isRuYo(target)) {
+    const wantShift = target === 'Ё';
+    if (e.key === (wantShift ? 'Е' : 'е')) return true;
+    if (e.code === 'KeyT' && e.shiftKey === wantShift) return true;
+  }
   if (!info) return e.key === target;
   if (e.code !== info.code) return false;
   // e.key === target покрывает Caps Lock и нестандартные раскладки
