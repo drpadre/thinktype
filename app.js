@@ -304,7 +304,7 @@ const MAC_ROWS = [
 const COMPACT_ROWS = [
   {
     keys: [
-      { c: 'Escape' }, { c: 'Backquote' }, { c: 'Digit1' }, { c: 'Digit2' }, { c: 'Digit3' },
+      { c: 'Backquote', alt: 'Escape' }, { c: 'Digit1' }, { c: 'Digit2' }, { c: 'Digit3' },
       { c: 'Digit4' }, { c: 'Digit5' }, { c: 'Digit6' }, { c: 'Digit7' }, { c: 'Digit8' },
       { c: 'Digit9' }, { c: 'Digit0' }, { c: 'Minus' }, { c: 'Equal' }, { c: 'Backspace', w: 1.8 },
     ],
@@ -365,7 +365,7 @@ const KEYBOARD_LAYOUTS = {
   },
   compact: {
     name: 'Механика 60%',
-    note: 'Компактная механика 60%: без F-ряда, цифрового блока, блока навигации и стрелок — только основной блок. Клавиша определяется по физической позиции.',
+    note: 'Компактная механика 60%: без F-ряда, цифрового блока, блока навигации и стрелок — только основной блок. Верхняя левая клавиша совмещает Esc и «ё»/`; клавиша определяется по физической позиции.',
     rows: COMPACT_ROWS,
   },
 };
@@ -653,7 +653,7 @@ function randomItem(arr) {
 }
 
 function findKey(code) {
-  return keyboard.querySelector(`.key[data-code="${code}"]`);
+  return keyboard.querySelector(`.key[data-code="${code}"], .key[data-alt-code="${code}"]`);
 }
 
 function makeEl(tag, className, text) {
@@ -1061,10 +1061,14 @@ function getKeyLabels(code, lang, layout) {
   };
 }
 
-function buildKeyEl(code, width, layout) {
+function buildKeyEl(code, width, layout, altCode) {
   const key = document.createElement('div');
   key.className = 'key';
   key.dataset.code = code;
+  if (altCode) {
+    key.dataset.altCode = altCode;
+    key.classList.add('has-alt');
+  }
   if (width) key.style.setProperty('--w', width);
 
   const finger = FINGER_BY_CODE[code] || 'r-pinky';
@@ -1096,7 +1100,15 @@ function buildKeyEl(code, width, layout) {
     sub.textContent = labels.sub;
     key.appendChild(sub);
   }
-  key.title = `${labels.main}${labels.top ? ' / ' + labels.top : ''} — ${FINGERS[finger].full}`;
+  let altLabel = '';
+  if (altCode) {
+    altLabel = (layout && layout.labels && layout.labels[altCode]) || SPECIAL_LABELS[altCode] || altCode;
+    const alt = document.createElement('span');
+    alt.className = 'key-alt';
+    alt.textContent = altLabel;
+    key.appendChild(alt);
+  }
+  key.title = `${labels.main}${labels.top ? ' / ' + labels.top : ''}${altLabel ? ' · ' + altLabel : ''} — ${FINGERS[finger].full}`;
   return key;
 }
 
@@ -1129,7 +1141,7 @@ function renderKeyboard() {
         spacer.style.setProperty('--w', k.sp);
         row.appendChild(spacer);
       } else {
-        row.appendChild(buildKeyEl(k.c, k.w || 1, layout));
+        row.appendChild(buildKeyEl(k.c, k.w || 1, layout, k.alt));
       }
     });
     keyboard.appendChild(row);
@@ -1338,10 +1350,11 @@ function updateHint() {
   coachFinger.textContent = f.full;
 
   if (yoAsE) {
+    const compactAlt = state.layout === 'compact' ? ' или Esc (совмещена с «ё»)' : '';
     if (info.shift) {
-      coachSub.textContent = '«Ё» засчитывается как «Е»: удерживайте Shift и нажмите «е»';
+      coachSub.textContent = `«Ё» засчитывается как «Е»: удерживайте Shift и нажмите «е»${compactAlt ? ' или Esc' : ''}`;
     } else {
-      coachSub.textContent = '«ё» засчитывается как «е» — можно нажать «е» или «ё»';
+      coachSub.textContent = `«ё» засчитывается как «е» — можно нажать «е», «ё»${compactAlt}`;
     }
   } else if (info.shift) {
     const side = finger.startsWith('l-') ? 'правой рукой' : 'левой рукой';
@@ -1450,6 +1463,8 @@ function isCorrectKeyEvent(e, target, info) {
     const wantShift = target === 'Ё';
     if (e.key === (wantShift ? 'Е' : 'е')) return true;
     if (e.code === 'KeyT' && e.shiftKey === wantShift) return true;
+    // На 60% клавиша Esc совмещена с «ё»/`
+    if (state.layout === 'compact' && e.code === 'Escape' && e.shiftKey === wantShift) return true;
   }
   if (!info) return e.key === target;
   if (e.code !== info.code) return false;
@@ -1654,7 +1669,10 @@ function onKeyDown(e) {
     return;
   }
 
-  if (IGNORED_NAV_KEYS.has(e.key)) return;
+  const curTarget = state.chars[state.index];
+  const compactYo = state.layout === 'compact' && curTarget !== undefined && isRuYo(curTarget) &&
+    e.code === 'Escape' && e.key === 'Escape';
+  if (IGNORED_NAV_KEYS.has(e.key) && !compactYo) return;
 
   if (state.startedAt === null) {
     state.startedAt = performance.now();

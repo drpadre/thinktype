@@ -863,6 +863,24 @@ html[data-theme="light"] .krow.fn-row .key {
 
 .key-sub.right { left: auto; right: 4px; }
 
+/* 60%: одна клавиша Esc и «ё»/` */
+.key-alt {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-family: var(--font-ui);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--key-special-text);
+  opacity: 0.6;
+  line-height: 1;
+  z-index: 1;
+}
+
+.key.has-alt .key-top { left: auto; right: 4px; transform: none; }
+.key.has-alt .key-main { transform: translateY(2px); }
+
 .key.main-wide .key-main {
   font-size: 9px;
   letter-spacing: 0.01em;
