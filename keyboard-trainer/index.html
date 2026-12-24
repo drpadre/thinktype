@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThinkType — тренажёр слепой печати для программистов</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect x="3" y="8" width="26" height="17" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 13h2M13 13h2M18 13h2M23 13h1M8 18h2M13 18h7M22 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ThinkType</h1>
+          <p>Тренажёр слепой печати для программистов</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" id="langSwitch" role="group" aria-label="Язык">
+          <button type="button" data-lang="ru" class="active">RU</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <div class="segmented" id="modeSwitch" role="group" aria-label="Режим">
+          <button type="button" data-mode="words" class="active">Слова</button>
+          <button type="button" data-mode="text">Текст</button>
+          <button type="button" data-mode="symbols">Символы</button>
+          <button type="button" data-mode="drill" title="Повторить слова и символы, в которых были ошибки">Ошибки</button>
+        </div>
+        <button type="button" class="btn btn-ghost stats-toggle" id="statsToggle" title="Статистика занятий и журнал ошибок">
+          <span aria-hidden="true">📊</span> Статистика
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">
+          <span id="themeIcon">☀</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats-bar" aria-label="Статистика">
+        <div class="stat">
+          <span class="stat-label">Скорость</span>
+          <span class="stat-value"><span id="cpm">0</span><small>знаков/мин</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Точность</span>
+          <span class="stat-value"><span id="accuracy">100</span><small>%</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Ошибки</span>
+          <span class="stat-value" id="errors">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Время</span>
+          <span class="stat-value" id="time">00:00</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="progress-label" id="progressLabel">0%</span>
+        </div>
+      </section>
+
+      <section class="typing-card" id="typingCard" aria-label="Задание">
+        <div class="typing-header">
+          <span class="lesson-title" id="lessonTitle">Русские слова</span>
+          <span class="lesson-hint">Ошибка не пропускает дальше — нажмите правильную клавишу</span>
+        </div>
+        <div class="text-display" id="textDisplay" aria-live="polite"></div>
+        <div class="typing-footer">
+          <span class="status-msg" id="statusMsg" role="status"></span>
+          <div class="typing-actions">
+            <button type="button" class="btn btn-ghost" id="restartBtn" title="Начать задание заново">
+              <span aria-hidden="true">↻</span> Заново
+            </button>
+            <button type="button" class="btn btn-primary" id="nextBtn" title="Другое задание">
+              Другое задание <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="coach" aria-label="Подсказка по пальцам">
+        <div class="coach-key">
+          <div class="coach-badge" id="coachBadge">
+            <span class="coach-shift" id="coachShift">Shift</span>
+            <span class="coach-char" id="coachChar">Ф</span>
+          </div>
+          <div class="coach-text">
+            <div class="coach-eyebrow">Следующая клавиша</div>
+            <div class="coach-finger">
+              <span class="coach-dot" id="coachDot"></span>
+              <span id="coachFinger">указательный палец левой руки</span>
+            </div>
+            <div class="coach-sub" id="coachSub"></div>
+          </div>
+        </div>
+        <div class="hands" id="hands" aria-hidden="true"></div>
+      </section>
+
+      <section class="keyboard-section" id="keyboardSection" aria-label="Клавиатура">
+        <div class="keyboard-head">
+          <span class="keyboard-label">Клавиатура</span>
+          <div class="segmented layout-switch" id="layoutSwitch" role="group" aria-label="Раскладка клавиатуры">
+            <button type="button" data-layout="thinkpad" class="active" title="Lenovo ThinkPad T495s">ThinkPad</button>
+            <button type="button" data-layout="mech" title="Стандартная механика без цифрового блока (TKL)">Механика</button>
+            <button type="button" data-layout="mac" title="Apple Mac: MacBook / Magic Keyboard">Mac</button>
+            <button type="button" data-layout="compact" title="Компактная механика 60%">60%</button>
+          </div>
+        </div>
+        <div class="keyboard-scroll">
+          <div class="keyboard" id="keyboard"></div>
+        </div>
+        <div class="finger-legend" id="fingerLegend"></div>
+        <p class="keyboard-note" id="keyboardNote">Раскладка Lenovo ThinkPad T495s. Клавиша определяется по физической позиции, поэтому тренажёр работает при любой раскладке ОС.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="statsModal" hidden>
+    <div class="modal stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="statsModalTitle">Статистика и разбор ошибок</h2>
+          <p class="modal-sub">История занятий и журнал ошибок хранятся локально в вашем браузере</p>
+        </div>
+        <button type="button" class="icon-btn" id="statsClose" aria-label="Закрыть" title="Закрыть (Esc)">✕</button>
+      </div>
+      <div class="modal-body" id="statsBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="clearStatsBtn">Очистить статистику</button>
+        <button type="button" class="btn btn-primary" id="drillFromStatsBtn">Тренировать ошибки <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
