@@ -509,6 +509,18 @@ const EN_CODE_SNIPPETS = [
   'interface Point {\n  x: number;\n  y: number;\n}',
   'git commit -m "Fix parser bug"\ngit push origin feature',
   'func main() {\n    fmt.Println("Hello, Go!")\n}',
+  'function debounce(fn, ms) {\n  let id;\n  return (...args) => {\n    clearTimeout(id);\n    id = setTimeout(() => fn(...args), ms);\n  };\n}',
+  'const [first, ...rest] = items;\nconsole.log(first, rest.length);',
+  'for (const [key, value] of Object.entries(obj)) {\n  console.log(key, value);\n}',
+  'async function load(url) {\n  const res = await fetch(url);\n  return res.json();\n}',
+  'export function clamp(n, min, max) {\n  return Math.min(Math.max(n, min), max);\n}',
+  'const grouped = items.reduce((acc, item) => {\n  (acc[item.type] ||= []).push(item);\n  return acc;\n}, {});',
+  'switch (status) {\n  case \'ok\':\n    return true;\n  default:\n    return false;\n}',
+  'const user = { id: 1, name: \'Ada\', roles: [\'admin\'] };\nconst { name, roles } = user;',
+  'class Stack {\n  #items = [];\n  push(x) { this.#items.push(x); }\n  pop() { return this.#items.pop(); }\n}',
+  'const unique = [...new Set(list)];\nconst sorted = unique.sort((a, b) => a - b);',
+  'import { readFile } from \'node:fs/promises\';\nconst text = await readFile(\'data.txt\', \'utf8\');',
+  'const ok = items.every((x) => x > 0);\nconst bad = items.some((x) => x < 0);',
 ];
 
 // Короткие фразы кода для проработки ошибок (символы и сочетания)
