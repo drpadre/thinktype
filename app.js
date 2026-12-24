@@ -564,6 +564,7 @@ const MODE_TITLES = {
 };
 
 const HISTORY_KEY = 'thinktype-history';
+const TOPIC_KEY = 'thinktype-topic';
 const ERRORLOG_KEY = 'thinktype-errorlog';
 const LAYOUT_KEY = 'thinktype-layout';
 const MAX_HISTORY = 100;
@@ -574,6 +575,7 @@ const MAX_ERRORLOG = 500;
 const state = {
   lang: 'ru',
   mode: 'words',
+  topic: 'dev',
   layout: 'thinkpad',
   text: '',
   chars: [],
@@ -630,6 +632,8 @@ const clearStatsBtn = $('clearStatsBtn');
 const drillFromStatsBtn = $('drillFromStatsBtn');
 const layoutSwitch = $('layoutSwitch');
 const keyboardNote = $('keyboardNote');
+const topicSwitch = $('topicSwitch');
+const topicLabelEl = $('topicLabel');
 
 /* ---------- Утилиты ---------- */
 
@@ -739,17 +743,157 @@ function displayChar(ch) {
 
 /* ---------- Генерация текстов ---------- */
 
+/* ---------- Темы и большие словари (content.js) ---------- */
+
+const CONTENT = (typeof window !== 'undefined' && window.THINKTYPE_CONTENT) || null;
+const poolCache = new Map();
+const queueCache = new Map();
+
+function topicList() {
+  if (CONTENT && Array.isArray(CONTENT.topics) && CONTENT.topics.length) return CONTENT.topics;
+  return [{ id: 'dev', ru: 'Программирование', en: 'Programming' }];
+}
+
+function topicLabel(id, lang) {
+  const t = topicList().find(x => x.id === id);
+  if (!t) return '';
+  return t[lang] || t.ru || '';
+}
+
+function topicWords(lang, topic) {
+  if (!CONTENT) return [];
+  const src = lang === 'ru' ? CONTENT.ruWords : CONTENT.enWords;
+  return src && Array.isArray(src[topic]) ? src[topic] : [];
+}
+
+function topicTexts(lang, topic) {
+  if (!CONTENT) return [];
+  const src = lang === 'ru' ? CONTENT.ruText : CONTENT.enText;
+  return src && Array.isArray(src[topic]) ? src[topic] : [];
+}
+
+function topicCode(topic) {
+  if (!CONTENT || !CONTENT.enCode) return [];
+  return Array.isArray(CONTENT.enCode[topic]) ? CONTENT.enCode[topic] : [];
+}
+
+function allTopicWords(lang) {
+  if (!CONTENT) return [];
+  const src = lang === 'ru' ? CONTENT.ruWords : CONTENT.enWords;
+  return src ? Object.values(src).flat() : [];
+}
+
+function allTopicTexts(lang) {
+  if (!CONTENT) return [];
+  const src = lang === 'ru' ? CONTENT.ruText : CONTENT.enText;
+  return src ? Object.values(src).flat() : [];
+}
+
+function cachedPool(key, build) {
+  if (!poolCache.has(key)) poolCache.set(key, build());
+  return poolCache.get(key);
+}
+
+// Очередь без повторов: элементы выдаются в случайном порядке, пока не кончатся,
+// затем колода перемешивается заново — задания не повторяются подряд.
+function nextFromQueue(key, items) {
+  if (!items || !items.length) return '';
+  let q = queueCache.get(key);
+  if (!q || q.src !== items) {
+    q = {
+      src: items,
+      order: shuffleCopy(items.map((_, i) => i)),
+      pos: 0,
+      last: '',
+    };
+    queueCache.set(key, q);
+  }
+  if (q.pos >= q.order.length) {
+    q.order = shuffleCopy(q.order);
+    q.pos = 0;
+    if (q.order.length > 1 && items[q.order[0]] === q.last) {
+      q.order.push(q.order.shift());
+    }
+  }
+  const item = items[q.order[q.pos]];
+  q.pos += 1;
+  q.last = item;
+  return item;
+}
+
+function wordsPoolFor(lang) {
+  return cachedPool(`words:${lang}:${state.topic}`, () => {
+    const own = topicWords(lang, state.topic);
+    const base = lang === 'ru' ? RU_WORDS : EN_WORDS;
+    const drill = lang === 'ru' ? RU_DRILL_WORDS : EN_DRILL_WORDS;
+    let pool;
+    if (state.topic === 'dev') {
+      pool = [...own, ...base, ...drill];
+    } else if (own.length >= 24) {
+      pool = own;
+    } else {
+      pool = [...own, ...base, ...allTopicWords(lang), ...drill];
+    }
+    return [...new Set(pool)];
+  });
+}
+
+function textPoolFor(lang) {
+  return cachedPool(`text:${lang}:${state.topic}`, () => {
+    const own = topicTexts(lang, state.topic);
+    if (lang === 'en') {
+      const code = state.topic === 'dev' ? EN_CODE_SNIPPETS : topicCode(state.topic);
+      if (code.length) {
+        if (state.topic === 'dev' && own.length) {
+          return { kind: 'mixed', code, texts: own };
+        }
+        return { kind: 'code', items: code };
+      }
+      return { kind: 'text', items: own.length ? own : EN_CODE_SNIPPETS };
+    }
+    const base = state.topic === 'dev' ? RU_SENTENCES : [];
+    const items = [...new Set([...own, ...base])];
+    return { kind: 'text', items: items.length ? items : RU_SENTENCES };
+  });
+}
+
+function buildSentencePack(key, items) {
+  const parts = [];
+  const used = new Set();
+  let len = 0;
+  const limit = Math.min(3, items.length);
+  let guard = 0;
+  while (parts.length < limit && guard < 40) {
+    guard += 1;
+    const sentence = nextFromQueue(key, items);
+    if (!sentence) break;
+    if (used.has(sentence)) {
+      if (used.size >= items.length) break;
+      continue;
+    }
+    used.add(sentence);
+    parts.push(sentence);
+    len += sentence.length + 1;
+    if (parts.length >= 2 && len >= 95) break;
+  }
+  return parts.join(' ');
+}
+
 function generateWords(lang) {
-  const pool = lang === 'ru' ? RU_WORDS : EN_WORDS;
+  const pool = wordsPoolFor(lang);
+  const used = new Set();
   const parts = [];
   let len = 0;
-  let last = '';
-  while (len < 135) {
-    let word;
-    do {
-      word = randomItem(pool);
-    } while (word === last);
-    last = word;
+  let guard = 0;
+  while (len < 140 && guard < 800) {
+    guard += 1;
+    const word = nextFromQueue(`words:${lang}:${state.topic}`, pool);
+    if (!word) break;
+    if (used.has(word)) {
+      if (used.size >= pool.length) break;
+      continue;
+    }
+    used.add(word);
     if (parts.length) {
       parts.push(' ');
       len += 1;
@@ -761,30 +905,22 @@ function generateWords(lang) {
 }
 
 function generateSentences() {
-  const pool = [...RU_SENTENCES];
-  // перемешиваем, чтобы задания не повторялись
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const parts = [];
-  let len = 0;
-  for (const sentence of pool) {
-    if (parts.length && len >= 95) break;
-    parts.push(sentence);
-    len += sentence.length + 1;
-    if (parts.length >= 3) break;
-  }
-  return parts.join(' ');
+  const pack = textPoolFor('ru');
+  return buildSentencePack(`text:ru:${state.topic}`, pack.items || []);
 }
 
 function pickCodeSnippet() {
-  let idx = Math.floor(Math.random() * EN_CODE_SNIPPETS.length);
-  if (EN_CODE_SNIPPETS.length > 1 && idx === state.lastSnippet) {
-    idx = (idx + 1 + Math.floor(Math.random() * (EN_CODE_SNIPPETS.length - 1))) % EN_CODE_SNIPPETS.length;
+  const pack = textPoolFor('en');
+  if (pack.kind === 'code') {
+    return nextFromQueue(`text:en:${state.topic}`, pack.items);
   }
-  state.lastSnippet = idx;
-  return EN_CODE_SNIPPETS[idx];
+  if (pack.kind === 'mixed') {
+    if (Math.random() < 0.55) {
+      return nextFromQueue(`text:en:${state.topic}:code`, pack.code);
+    }
+    return buildSentencePack(`text:en:${state.topic}:text`, pack.texts);
+  }
+  return buildSentencePack(`text:en:${state.topic}`, pack.items);
 }
 
 function generateSymbols(lang) {
@@ -891,6 +1027,20 @@ function getProblemBigrams(lang) {
   return out;
 }
 
+function drillWordPool(lang) {
+  return cachedPool(`drillwords:${lang}`, () => {
+    const base = lang === 'ru' ? [...RU_WORDS, ...RU_DRILL_WORDS] : [...EN_WORDS, ...EN_DRILL_WORDS];
+    return [...new Set([...allTopicWords(lang), ...base])];
+  });
+}
+
+function drillPhrasePool(lang) {
+  return cachedPool(`drillphrases:${lang}`, () => {
+    const base = lang === 'ru' ? [...RU_SENTENCES, ...RU_DRILL_PHRASES] : [...EN_DRILL_PHRASES];
+    return [...new Set([...base, ...allTopicTexts(lang)])];
+  });
+}
+
 function shuffleCopy(list) {
   const arr = list.slice();
   for (let i = arr.length - 1; i > 0; i--) {
@@ -910,8 +1060,8 @@ function collectDrillCandidates(lang) {
   const problems = getProblemChars(lang, 8);
   if (!problems.length) return [];
   const bigrams = getProblemBigrams(lang);
-  const wordPool = lang === 'ru' ? [...RU_WORDS, ...RU_DRILL_WORDS] : [...EN_WORDS, ...EN_DRILL_WORDS];
-  const phrasePool = lang === 'ru' ? [...RU_SENTENCES, ...RU_DRILL_PHRASES] : [...EN_DRILL_PHRASES];
+  const wordPool = drillWordPool(lang);
+  const phrasePool = drillPhrasePool(lang);
   const symbolPool = lang === 'ru' ? RU_SYMBOLS : EN_SYMBOLS;
   const problemWords = getProblemTokens(lang, 6).map(t => t.token);
   const charMap = buildCharMap(lang);
@@ -1480,6 +1630,7 @@ function logError(e, target, info) {
     t: Date.now(),
     lang: state.lang,
     mode: state.mode,
+    topic: state.topic,
     pos: state.index,
     expected: expectedChar,
     pressed: e.key === ' ' ? ' ' : e.key,
@@ -1504,6 +1655,7 @@ function recordLesson() {
     t: Date.now(),
     lang: state.lang,
     mode: state.mode,
+    topic: state.topic,
     cpm: Number(cpmEl.textContent) || 0,
     accuracy: Number(accuracyEl.textContent) || 100,
     errors: state.errors,
@@ -1601,7 +1753,7 @@ function startLesson(keepText) {
   state.chars = Array.from(state.text);
 
   writingCleanup();
-  lessonTitle.textContent = MODE_TITLES[state.lang][state.mode];
+  lessonTitle.textContent = lessonTitleText(state.lang, state.mode);
   typingCard.classList.remove('completed');
   statusMsg.textContent = '';
   statusMsg.className = 'status-msg';
@@ -1892,7 +2044,9 @@ function renderStatsPanel() {
       const tr = document.createElement('tr');
       tr.appendChild(makeEl('td', 'muted', formatDateTime(h.t)));
       tr.appendChild(makeEl('td', null, (h.lang || '').toUpperCase()));
-      tr.appendChild(makeEl('td', null, modeName(h.mode, h.lang)));
+      const topicSuffix = h.topic && (h.mode === 'text' || h.mode === 'words')
+        ? ` · ${topicLabel(h.topic, h.lang || 'ru')}` : '';
+      tr.appendChild(makeEl('td', null, `${modeName(h.mode, h.lang)}${topicSuffix}`));
       tr.appendChild(makeEl('td', 'num', formatDuration(h.durationMs)));
       tr.appendChild(makeEl('td', 'num', `${h.cpm || 0} зн/мин`));
       tr.appendChild(makeEl('td', 'num', `${h.accuracy || 0}%`));
@@ -1978,9 +2132,86 @@ function startDrillFromStats() {
 
 /* ---------- Переключатели ---------- */
 
+function textModeName(lang) {
+  if (lang === 'ru') return 'Текст';
+  const code = state.topic === 'dev' ? EN_CODE_SNIPPETS : topicCode(state.topic);
+  return code.length ? 'Код' : 'Текст';
+}
+
+function lessonTitleText(lang, mode) {
+  const topic = topicLabel(state.topic, lang);
+  if (mode === 'text') {
+    const base = textModeName(lang);
+    return topic ? `${base} · ${topic}` : base;
+  }
+  if (mode === 'words') {
+    const base = MODE_TITLES[lang].words;
+    return topic ? `${base} · ${topic}` : base;
+  }
+  return MODE_TITLES[lang][mode] || mode;
+}
+
 function updateModeLabels() {
   const textModeBtn = modeSwitch.querySelector('button[data-mode="text"]');
-  if (textModeBtn) textModeBtn.textContent = state.lang === 'ru' ? 'Текст' : 'Код';
+  if (textModeBtn) textModeBtn.textContent = textModeName(state.lang);
+}
+
+function buildTopicSwitch() {
+  if (!topicSwitch) return;
+  topicSwitch.innerHTML = '';
+  topicList().forEach(t => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.topic = t.id;
+    btn.textContent = t[state.lang] || t.ru;
+    btn.classList.toggle('active', t.id === state.topic);
+    btn.addEventListener('click', () => {
+      if (t.id === state.topic) return;
+      setTopic(t.id);
+      startLesson(false);
+      btn.blur();
+    });
+    topicSwitch.appendChild(btn);
+  });
+}
+
+function updateTopicLabels() {
+  if (topicSwitch) {
+    topicSwitch.querySelectorAll('button[data-topic]').forEach(btn => {
+      const t = topicList().find(x => x.id === btn.dataset.topic);
+      if (t) btn.textContent = t[state.lang] || t.ru;
+    });
+  }
+  if (topicLabelEl) topicLabelEl.textContent = state.lang === 'ru' ? 'Тема' : 'Topic';
+}
+
+function initTopic() {
+  let saved = null;
+  try {
+    saved = window.localStorage.getItem(TOPIC_KEY);
+  } catch (_) {
+    saved = null;
+  }
+  if (saved && topicList().some(t => t.id === saved)) state.topic = saved;
+  buildTopicSwitch();
+  updateTopicLabels();
+}
+
+function setTopic(topic) {
+  if (!topicList().some(t => t.id === topic) || topic === state.topic) return;
+  state.topic = topic;
+  if (topicSwitch) {
+    topicSwitch.querySelectorAll('button[data-topic]').forEach(b => {
+      b.classList.toggle('active', b.dataset.topic === topic);
+    });
+  }
+  try {
+    window.localStorage.setItem(TOPIC_KEY, topic);
+  } catch (_) {
+    /* localStorage может быть недоступен на file:// */
+  }
+  updateTopicLabels();
+  updateModeLabels();
 }
 
 function setLang(lang) {
@@ -1990,6 +2221,7 @@ function setLang(lang) {
     b.classList.toggle('active', b.dataset.lang === lang);
   });
   updateModeLabels();
+  updateTopicLabels();
   renderKeyboard();
 }
 
@@ -2115,6 +2347,7 @@ function init() {
   initTheme();
   loadStoredData();
   initLayout();
+  initTopic();
   if (statsModal) statsModal.hidden = true;
   buildHands();
   buildLegend();

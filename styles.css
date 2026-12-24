@@ -257,6 +257,39 @@ html[data-theme="light"] .segmented button.active {
 
 .icon-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
 
+/* ===== Тема словаря ===== */
+
+.topic-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.topic-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding-left: 2px;
+}
+
+.topic-switch {
+  flex-wrap: wrap;
+  border-radius: 13px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.topic-switch button {
+  font-size: 11.5px;
+  letter-spacing: 0.015em;
+  padding: 6px 11px;
+  border-radius: 10px;
+}
+
 /* ===== Stats ===== */
 
 .stats-bar {
@@ -1103,6 +1136,11 @@ html[data-theme="light"] .arrow-cluster .key {
 
 @media (max-width: 720px) {
   .topbar { align-items: flex-start; }
+  .topic-bar { gap: 6px; margin-bottom: 9px; }
+  .topic-label { display: none; }
+  .topic-switch { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .topic-switch::-webkit-scrollbar { display: none; }
+  .topic-switch button { white-space: nowrap; padding: 6px 10px; }
   .brand-text p { font-size: 11px; }
   .coach { flex-wrap: wrap; }
   .hands { display: none; }
@@ -1117,7 +1155,9 @@ html[data-theme="light"] .arrow-cluster .key {
 
 @media (max-height: 820px) and (min-width: 721px) {
   .app { padding-top: 12px; padding-bottom: 18px; }
-  .topbar { margin-bottom: 10px; }
+  .topbar { margin-bottom: 8px; }
+  .topic-bar { margin-bottom: 8px; }
+  .topic-switch button { padding: 5px 10px; }
   .stats-bar { padding: 8px 16px; margin-bottom: 10px; }
   .typing-card { padding: 12px 20px 9px; }
   .text-display { min-height: 96px; max-height: 156px; margin-top: 6px; line-height: 1.5; }
