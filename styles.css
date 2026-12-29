@@ -33,9 +33,9 @@
   --upcoming: #dbe4f7;
   --current-text: #ffffff;
 
-  --hand-finger: #303c56;
-  --hand-palm: #253049;
-  --hand-stroke: rgba(148, 163, 184, 0.14);
+  --hand-finger: #485b7c;
+  --hand-palm: #26324c;
+  --hand-stroke: rgba(186, 206, 238, 0.26);
 
   --seg-active-text: #ffffff;
   --current-bg: linear-gradient(180deg, rgba(94, 234, 212, 0.24), rgba(129, 140, 248, 0.18));
@@ -80,7 +80,7 @@ html[data-theme="light"] {
   --upcoming: #334155;
   --current-text: #07111f;
 
-  --hand-finger: #cfd9e8;
+  --hand-finger: #b0bfd6;
   --hand-palm: #dde5f1;
   --hand-stroke: rgba(15, 23, 42, 0.12);
 
@@ -718,7 +718,7 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 12px 3px 8px;
+  padding: 3px 10px;
   border-radius: 16px;
   background: radial-gradient(circle at 50% 58%, rgba(94, 234, 212, 0.09), transparent 72%);
   flex: 0 0 auto;
@@ -731,27 +731,29 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 }
 
 .hand-svg .palm {
-  fill: var(--hand-palm);
   stroke: var(--hand-stroke);
-  stroke-width: 1;
+  stroke-width: 1.25;
 }
 
 .hand-svg .finger {
-  fill: var(--hand-finger);
-  stroke: var(--hand-stroke);
-  stroke-width: 1;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transition: filter 0.12s ease, transform 0.12s ease;
+  fill: none;
 }
 
 .hand-svg .finger.active {
   fill: var(--fc);
-  filter: drop-shadow(0 0 7px var(--fc));
-  transform: translateY(-2px);
+  filter: drop-shadow(0 0 5px var(--fc));
 }
 
-.hands { padding-top: 6px; }
+.hand-svg .nails {
+  fill: rgba(255, 255, 255, 0.32);
+}
+
+.hand-svg .knuckles {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.23);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
 
 /* ===== Keyboard ===== */
 

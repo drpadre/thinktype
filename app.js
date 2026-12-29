@@ -1320,48 +1320,71 @@ function createSvgEl(tag, attrs) {
 }
 
 function buildHands() {
-  handsContainer.innerHTML = '';
-  const ns = 'http://www.w3.org/2000/svg';
+  handsContainer.replaceChildren();
 
-  ['left', 'right'].forEach(side => {
-    const svg = createSvgEl('svg', { viewBox: '0 0 140 140', class: 'hand-svg', 'aria-hidden': 'true' });
-    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
-    const g = document.createElementNS(ns, 'g');
-    if (side === 'right') g.setAttribute('transform', 'translate(140 0) scale(-1 1)');
+  // Один контур для силуэта и подсветки. Дуга base замыкает только активный палец.
+  const fingers = [
+    {
+      name: 'pinky', start: '21 77',
+      edge: 'C18 67 10 53 8 45 C6 36 16 32 21 40 C25 46 30 59 34 64',
+      base: 'C40 74 29 81 21 77',
+    },
+    {
+      name: 'ring', web: 'Q38 69', start: '37 61',
+      edge: 'C36 51 30 31 29 23 C28 13 41 11 44 21 C46 28 49 47 51 56',
+      base: 'C53 68 40 72 37 61',
+    },
+    {
+      name: 'middle', web: 'Q54 62', start: '54 55',
+      edge: 'C54 42 53 22 54 13 C55 2 69 3 70 14 C71 23 70 43 70 55',
+      base: 'C70 67 54 67 54 55',
+    },
+    {
+      name: 'index', web: 'Q71 62', start: '74 56',
+      edge: 'C76 46 79 29 81 22 C84 12 97 15 96 25 C95 36 91 52 91 63',
+      base: 'C90 74 72 70 74 56',
+    },
+    {
+      name: 'thumb', web: 'C91 69 90 74 92 77 Q94 80', start: '99 73',
+      edge: 'C104 66 109 59 116 59 C123 59 125 65 121 71 C112 83 112 90 103 101',
+      base: 'C89 107 83 93 99 73',
+    },
+  ];
+  const silhouette = fingers.map(f => [f.web || 'M', f.start, f.edge].join(' ')).join(' ')
+    + ' C94 112 86 116 86 129 Q86 134 81 134 H45 Q40 134 40 129 C40 116 28 112 24 94 Q22 87 21 77 Z';
 
-    const palm = createSvgEl('rect', { x: 29, y: 66, width: 71, height: 64, rx: 22, class: 'palm' });
-    g.appendChild(palm);
+  ['l', 'r'].forEach(side => {
+    const svg = createSvgEl('svg', { viewBox: '0 0 130 140', class: 'hand-svg', 'aria-hidden': 'true' });
+    const gradient = createSvgEl('linearGradient', { id: 'hand-' + side, x2: 0, y2: 1 });
+    gradient.append(
+      createSvgEl('stop', { offset: '0%', 'stop-color': 'var(--hand-finger)' }),
+      createSvgEl('stop', { offset: '100%', 'stop-color': 'var(--hand-palm)' }),
+    );
+    const g = createSvgEl('g', {});
+    if (side === 'r') g.setAttribute('transform', 'translate(130 0) scale(-1 1)');
+    g.appendChild(createSvgEl('path', { d: silhouette, class: 'palm', fill: 'url(#hand-' + side + ')' }));
 
-    const prefix = side === 'left' ? 'l-' : 'r-';
-    const defs = [
-      { finger: prefix + 'pinky', x: 31, y: 44, width: 13, height: 40, rx: 6.5 },
-      { finger: prefix + 'ring', x: 47, y: 29, width: 14, height: 55, rx: 7 },
-      { finger: prefix + 'middle', x: 64, y: 15, width: 15, height: 69, rx: 7.5 },
-      { finger: prefix + 'index', x: 82, y: 22, width: 15, height: 62, rx: 7.5 },
-    ];
-
-    defs.forEach(d => {
-      const rect = createSvgEl('rect', {
-        x: d.x, y: d.y, width: d.width, height: d.height, rx: d.rx,
-        class: 'finger',
-      });
-      rect.dataset.finger = d.finger;
-      rect.style.setProperty('--fc', FINGERS[d.finger].color);
-      g.appendChild(rect);
+    fingers.forEach(({ name, start, edge, base }) => {
+      const finger = name === 'thumb' ? name : side + '-' + name;
+      g.appendChild(createSvgEl('path', {
+        class: 'finger', 'data-finger': finger, d: 'M' + start + ' ' + edge + ' ' + base + ' Z',
+      }));
     });
 
-    // Большой палец: обёртка с поворотом, чтобы CSS-сдвиг при подсветке
-    // (transform на .finger.active) не затирал геометрию пальца.
-    const thumbGroup = createSvgEl('g', { transform: 'translate(93 78) rotate(-28)' });
-    const thumb = createSvgEl('rect', {
-      x: -8, y: 0, width: 16, height: 38, rx: 8, class: 'finger',
-    });
-    thumb.dataset.finger = 'thumb';
-    thumb.style.setProperty('--fc', FINGERS.thumb.color);
-    thumbGroup.appendChild(thumb);
-    g.appendChild(thumbGroup);
-
-    svg.appendChild(g);
+    g.appendChild(createSvgEl('path', {
+      class: 'nails',
+      d: 'M11 44 Q10 40 14 39 Q17 38 19 42 L21 47 Q18 50 13 49 Z '
+        + 'M32 23 Q32 18 36 18 Q41 17 41 22 L42 28 Q38 31 33 29 Z '
+        + 'M57 15 Q57 9 62 9 Q67 9 67 15 V21 Q62 23 57 21 Z '
+        + 'M84 24 Q85 19 90 20 Q94 21 93 26 L92 32 Q87 33 83 30 Z '
+        + 'M111 65 Q116 60 120 64 Q122 66 118 71 L115 75 Q110 74 108 69 Z',
+    }));
+    g.appendChild(createSvgEl('path', {
+      class: 'knuckles',
+      d: 'M18 59 Q21 56 25 56 M36 43 Q40 41 45 41 M57 36 Q62 34 67 36 '
+        + 'M80 43 Q84 42 89 45 M102 80 Q106 81 109 85',
+    }));
+    svg.append(gradient, g);
     handsContainer.appendChild(svg);
   });
 }
