@@ -447,7 +447,10 @@ html[data-theme="light"] .typing-card {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  min-height: 32px;
 }
+
+#modeSelect { height: 32px; }
 
 .session-phase {
   padding: 5px 9px;
@@ -471,7 +474,7 @@ html[data-theme="light"] .typing-card {
   color: var(--text);
 }
 
-.lesson-hint {
+.lesson-hint, .status-msg {
   margin: 9px 0 0;
   font-size: 12px;
   color: var(--muted);
@@ -521,14 +524,23 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
   border-color: var(--current-ring);
 }
 
-.typing-card.completed .typing-input { display: none; }
+.typing-tools { display: contents; }
+.typing-card.completed .typing-tools { display: none; }
+
+.exercise-feedback {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+}
 
 .session-result {
+  width: 100%;
   display: flex;
-  flex: 1 1 230px;
   align-items: center;
   flex-wrap: wrap;
-  gap: 3px 10px;
+  gap: 4px 10px;
   line-height: 1.35;
 }
 
@@ -539,7 +551,7 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 }
 
 .session-insight {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -548,20 +560,11 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 .session-insight p {
   margin: 0;
   font-size: 12.5px;
+  line-height: 1.22;
   color: var(--muted);
 }
 
-.session-insight[hidden],
-.session-insight p:empty,
-.completed .status-msg:empty { display: none; }
-
-.completed .typing-footer { row-gap: 8px; }
-.completed .typing-actions { margin-left: auto; }
-.typing-actions .btn { min-height: 35px; }
-
-@media (min-width: 561px) and (max-width: 960px) {
-  .completed .typing-actions .btn { gap: 4px; padding: 6px 9px; font-size: 11px; }
-}
+.typing-footer .btn { min-height: 35px; }
 
 #nextBtn kbd {
   border: 1px solid currentColor;
@@ -572,20 +575,6 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 }
 
 .compact-action-label { display: none; }
-
-@media (max-width: 720px) {
-  .typing-actions .compact-action-label { display: inline; }
-  .typing-actions #findErrorLabel,
-  .typing-actions #nextLabel,
-  #nextBtn kbd { display: none; }
-  .completed .typing-actions .btn { padding-inline: 9px; }
-  .session-insight summary {
-    display: inline;
-    color: var(--muted);
-    font-size: 12px;
-    cursor: pointer;
-  }
-}
 
 .text-display > .line {
   width: max-content;
@@ -715,24 +704,14 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 .typing-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 6px;
-  padding-top: 9px;
+  padding-top: 7px;
   border-top: 1px solid var(--border);
 }
 
-.status-msg {
-  font-size: 12.5px;
-  color: var(--muted);
-  min-height: 20px;
-  line-height: 1.35;
-  flex: 1 1 240px;
-}
-
 .status-msg.error { color: var(--bad); }
-.status-msg:empty { min-height: 0; flex-basis: 0; }
+.status-msg:empty, .status-msg:not(:empty) + .lesson-hint { display: none; }
 
 .typing-actions {
   display: flex;
@@ -780,37 +759,29 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 .coach {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  max-width: 424px;
-  padding: 2px 12px;
-  margin: 10px auto 0;
-  min-height: 70px;
-  border-radius: 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  gap: 10px;
+  width: 316px;
+  max-width: 100%;
 }
 
 .coach-key {
   display: flex;
   align-items: center;
-  flex: 0 1 240px;
-  gap: 12px;
+  flex: 1;
+  gap: 11px;
   min-width: 0;
 }
 
 .coach-badge {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 36px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1;
   color: var(--current-text);
@@ -818,7 +789,7 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
   background:
     linear-gradient(180deg, var(--fc-soft, rgba(94, 234, 212, 0.22)), transparent 75%),
     var(--key-bg);
-  box-shadow: 0 0 14px var(--fc-glow, rgba(94, 234, 212, 0.25)), var(--key-shadow);
+  box-shadow: 0 0 10px var(--fc-glow, rgba(94, 234, 212, 0.25)), var(--key-shadow);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -844,8 +815,8 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 .coach-finger {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 14px;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.25;
@@ -854,8 +825,8 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 .coach-hand:not(:empty)::before { content: "· "; }
 
 .coach-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: 0 0 auto;
   background: var(--fc, #5eead4);
@@ -864,8 +835,8 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 }
 
 .coach-sub:not(:empty) {
-  margin: 2px 0 0 15px;
-  font-size: 12px;
+  margin: 1px 0 0 13px;
+  font-size: 11px;
   color: var(--muted);
   line-height: 1.35;
 }
@@ -873,14 +844,14 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 .hands {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   background: radial-gradient(circle at 50% 58%, rgba(94, 234, 212, 0.09), transparent 72%);
   flex: 0 0 auto;
 }
 
 .hand-svg {
-  width: 56px;
-  height: 64px;
+  width: 40px;
+  height: 46px;
   overflow: visible;
 }
 
@@ -1288,6 +1259,17 @@ html[data-theme="light"] .arrow-cluster .key {
 
 @media (max-width: 960px) {
   .app { padding: 16px 16px 28px; }
+  .progress-wrap { flex: 1 1 165px; max-width: 260px; }
+  .session-insight { flex-basis: auto; }
+  .session-insight summary {
+    display: list-item;
+    width: fit-content;
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .session-insight[open] { flex-basis: 100%; }
+  .session-insight[open] p { margin-top: 3px; line-height: 1.4; }
 }
 
 @media (max-width: 720px) {
@@ -1296,55 +1278,68 @@ html[data-theme="light"] .arrow-cluster .key {
   .typing-card { padding: 14px 15px 10px; }
   .keyboard-section { padding: 11px 10px 8px; }
   .keyboard-scroll { margin-inline: -8px; }
+  .typing-actions .compact-action-label { display: inline; }
+  .typing-actions #findErrorLabel,
+  .typing-actions #nextLabel,
+  #nextBtn kbd { display: none; }
+  .typing-footer .btn { padding: 8px 9px; }
+  .typing-footer, .typing-actions { gap: 5px; }
+  .coach-finger { font-size: 12px; }
+  .coach-key, .coach { gap: 7px; }
+  .hand-svg { width: 34px; height: 40px; }
+}
+
+@media (max-width: 660px) {
+  .typing-header { gap: 8px; align-items: flex-start; }
+  .progress-wrap { flex-basis: 100%; max-width: none; }
 }
 
 @media (max-width: 560px) {
-  .completed .typing-actions {
-    order: 0;
-    width: 100%;
-    justify-content: flex-end;
-  }
-  .completed .typing-actions .btn { flex: 1 1 0; justify-content: center; }
-  .completed .typing-actions #findErrorBtn[hidden] ~ #nextBtn { flex: 0 0 auto; }
-  .completed .session-result {
-    order: 1;
-    flex: 1 0 100%;
-    display: block;
-    line-height: 1.4;
-  }
-  .completed .session-result h3 { display: inline; margin-right: 8px; }
-  .session-insight { display: inline; }
-  .session-insight[open] p {
-    margin-top: 5px;
-    font-size: 12px;
-  }
-  .coach { min-height: 64px; padding-inline: 8px; gap: 8px; }
-  .coach-key { gap: 9px; }
-  .coach-finger { font-size: 13px; }
-  .hands { gap: 2px; }
-  .hand-svg { width: clamp(36px, 11vw, 50px); height: 56px; }
+  #lessonHint, .status-msg { min-height: 2lh; }
   .stat { padding-inline: 4px; align-items: center; }
   .stat-label { letter-spacing: 0; }
   .stat-value { justify-content: center; row-gap: 2px; }
   .stat-value small { flex-basis: 100%; text-align: center; }
   #errors { margin-left: 0; }
-  .typing-header { gap: 8px; align-items: flex-start; }
-  .progress-wrap { flex: 1 1 100%; margin-left: 0; }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 450px), (min-width: 561px) and (max-width: 660px) {
+  #restartBtn { width: 40px; justify-content: center; font-size: 17px; }
+  .restart-label { display: none; }
   .coach-hand { display: block; }
   .coach-hand:not(:empty)::before { content: none; }
-  .coach-sub:not(:empty) { font-size: 11px; }
+  .coach-dot { display: none; }
+  .coach-sub:not(:empty) { margin-left: 0; }
+  .hand-svg { width: clamp(25px, 8vw, 32px); }
+}
+
+@media (max-width: 480px) {
+  .lesson-heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 32px auto;
+    width: 100%;
+    row-gap: 5px;
+  }
+  .lesson-title { grid-area: 2 / 1 / 3 / -1; }
+  #modeSelect { justify-self: end; }
 }
 
 @media (pointer: coarse), (max-width: 560px) {
+  .typing-footer { flex-wrap: wrap; row-gap: 6px; }
+  .typing-tools, .completed .typing-actions {
+    display: flex;
+    flex: 1 0 100%;
+    order: 1;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .typing-footer .btn { min-height: 42px; }
   .typing-input {
     position: static;
-    width: 100%;
-    min-height: 42px;
-    height: auto;
-    margin: 8px 0 6px;
+    flex: 1;
+    min-width: 0;
+    height: 42px;
     padding: 8px 12px;
     clip-path: none;
     border: 1px solid var(--border-strong);
@@ -1354,7 +1349,8 @@ html[data-theme="light"] .arrow-cluster .key {
     font: 16px var(--font-ui);
   }
 
-  .typing-input::placeholder { color: var(--muted); opacity: 1; }
+  .typing-input::placeholder { color: var(--muted); font-size: 14px; opacity: 1; }
+  .typing-tools:has(#pauseBtn:not([hidden])) .typing-input { padding-inline: 5px; }
 }
 
 @media (max-height: 820px) and (min-width: 721px) {
@@ -1752,8 +1748,6 @@ html[data-theme="light"] .modal-backdrop {
   .modal-foot .btn { padding: 7px 9px; font-size: 11px; }
   .stats-nav .text-option { padding: 0; }
   .stats-filters .compact-select { padding: 5px; }
-  .typing-actions .btn { padding: 8px 9px; }
-  .typing-actions { gap: 5px; }
   .modal-backdrop { padding: 10px; }
   .modal { max-height: 94vh; }
   .modal-head, .modal-body, .modal-foot { padding-left: 14px; padding-right: 14px; }

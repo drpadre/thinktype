@@ -452,8 +452,10 @@ const capitalsToggle = $('capitalsToggle');
 const punctuationToggle = $('punctuationToggle');
 const statusMsg = $('statusMsg');
 const sessionResult = $('sessionResult');
+const coachPanel = $('coachPanel');
 const resultTitle = $('resultTitle');
 const sessionInsightDetails = $('sessionInsightDetails');
+const compactReport = window.matchMedia?.('(max-width: 960px)');
 const findErrorBtn = $('findErrorBtn');
 const showSpeed = createCounter($('cpm'));
 const showRhythm = createCounter($('rhythm'));
@@ -996,20 +998,7 @@ function updateHint() {
   handsContainer.querySelectorAll('.finger.active').forEach(el => el.classList.remove('active'));
   fingerLegend.querySelectorAll('.legend-item.active').forEach(el => el.classList.remove('active'));
 
-  if (state.completed) {
-    const green = '#4ade80';
-    coachBadge.style.setProperty('--fc', green);
-    coachBadge.style.setProperty('--fc-soft', hexToRgba(green, 0.25));
-    coachBadge.style.setProperty('--fc-glow', hexToRgba(green, 0.3));
-    coachBadge.classList.remove('wide');
-    coachChar.textContent = '✓';
-    coachShift.hidden = true;
-    coachDot.style.setProperty('--fc', green);
-    coachFinger.textContent = 'Задание выполнено';
-    coachHand.textContent = '';
-    coachSub.textContent = '';
-    return;
-  }
+  if (state.completed) return;
 
   const target = state.chars[state.index];
   if (target === undefined) return;
@@ -1182,6 +1171,7 @@ function tickTimer() {
 function resumeTimer() {
   state.deadline = performance.now() + state.remaining;
   pauseBtn.hidden = finishBtn.hidden = false;
+  typingInput.placeholder = 'Ввод';
   pauseBtn.textContent = 'Пауза';
   statusMsg.textContent = '';
   tickTimer();
@@ -1261,7 +1251,7 @@ function finishSession() {
   resultTitle.textContent = record.chars + ' симв. · ' + (metrics.errors ? errorCountText(metrics.errors) : 'без ошибок');
   $('sessionInsight').textContent = insight;
   sessionInsightDetails.hidden = !insight;
-  sessionInsightDetails.open = !window.matchMedia?.('(max-width: 720px)').matches;
+  sessionInsightDetails.open = !compactReport?.matches;
   findErrorBtn.hidden = !state.issues.length;
   const findErrorLabel = state.issues.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
   $('findErrorLabel').textContent = findErrorLabel;
@@ -1269,6 +1259,7 @@ function finishSession() {
   findErrorBtn.title = findErrorLabel;
   showNextIssue(false);
   sessionResult.hidden = false;
+  coachPanel.hidden = true;
   const nextLabel = wasTraining ? 'К разбору ошибок' : 'К тренировке';
   $('nextLabel').textContent = nextLabel;
   $('nextCompactLabel').textContent = wasTraining ? 'Разбор' : 'Дальше';
@@ -1317,7 +1308,9 @@ function startSession(keepText = false) {
   typingCard.classList.remove('completed');
   typingInput.lang = state.lang;
   typingInput.value = '';
+  typingInput.placeholder = 'Коснитесь, чтобы печатать';
   sessionResult.hidden = true;
+  coachPanel.hidden = false;
   sessionInsightDetails.hidden = true;
   sessionInsightDetails.open = false;
   findErrorBtn.hidden = true;
@@ -1357,11 +1350,11 @@ function updateLessonHint(reviewMarks) {
     const emphasis = state.targets.filter(key => line.includes(key));
     lessonHint.textContent = emphasis.length ? 'Акцент по истории: ' + emphasis.join(', ') :
       state.limitMs ? 'Непрерывная тренировка · ' + state.minutes + ' мин' :
-      'При ошибке курсор остаётся на месте. Нажмите нужную клавишу, чтобы продолжить.';
+      'При ошибке курсор ждёт нажатия нужной клавиши.';
   } else if (state.chars.some(ch => reviewMarks[ch])) {
-    lessonHint.textContent = 'Синие отметки под символами показывают, что стоит потренировать.';
+    lessonHint.textContent = 'Синим отмечены символы для повторения.';
   } else if (!Object.keys(state.reviewFocus).length) {
-    lessonHint.textContent = 'В предыдущей тренировке не было ошибок. Наберите новую строку.';
+    lessonHint.textContent = 'Тренировка без ошибок. Наберите новую строку.';
   } else if (!Object.keys(reviewMarks).length) {
     lessonHint.textContent = 'Ошибки были на знаках, которые сейчас отключены. Наберите новую строку.';
   } else {
@@ -1734,6 +1727,9 @@ function bindControls() {
     if (!state.completed) typingInput.focus({ preventScroll: true });
   });
   window.addEventListener('resize', fitExercise);
+  compactReport?.addEventListener?.('change', () => {
+    if (state.completed) sessionInsightDetails.open = !compactReport.matches;
+  });
   if (window.ResizeObserver) new window.ResizeObserver(fitExercise).observe(textDisplay);
   typingInput.addEventListener('input', onNativeInput);
   typingInput.addEventListener('paste', event => event.preventDefault());

@@ -826,11 +826,43 @@ test('an untouched line refits on resize and a started line retains its text and
   assert.deepEqual(app.marked('char-issue', 'issue'), []);
 });
 
+test('the coach shares the restart row with the report throughout a timed lesson', () => {
+  const app = createTrainer({ passages: { ru: 'аб' } });
+  const coach = app.element('coachPanel');
+  const report = app.element('sessionResult');
+  const restart = app.element('restartBtn');
+  const footer = restart.closest('.typing-footer');
+  assert.ok(footer.contains(coach));
+  assert.equal(coach.parentNode, report.parentNode);
+  const checkRow = completed => {
+    assert.equal(coach.hidden, completed);
+    assert.equal(restart.hidden, completed);
+    assert.equal(report.hidden, !completed);
+    assert.equal(app.element('nextBtn').hidden, !completed);
+  };
+  app.select('modeSelect', 1);
+  app.stroke('x');
+  checkRow(false);
+  app.click('#restartBtn');
+  app.type('аб');
+  app.click('#pauseBtn');
+  checkRow(false);
+  app.click('#finishBtn');
+  checkRow(true);
+  app.stroke('Enter');
+  checkRow(false);
+  app.type('аб');
+  checkRow(true);
+});
+
 test('mobile result keeps the controls compact and opens the analysis on demand', () => {
   const app = createTrainer({ width: 375, passages: { ru: 'аб' } });
   assert.equal(app.value('coachChar'), 'а');
+  assert.equal(app.element('coachPanel').hidden, false);
+  assert.equal(app.element('sessionResult').hidden, true);
   app.stroke('x');
   app.type('аб');
+  assert.equal(app.element('coachPanel').hidden, true);
   assert.equal(app.element('sessionResult').hidden, false);
   assert.equal(app.element('sessionInsightDetails').open, false);
   assert.equal(app.element('sessionInsightDetails').hidden, false);
@@ -842,6 +874,7 @@ test('mobile result keeps the controls compact and opens the analysis on demand'
   app.click('#findErrorBtn');
   assert.match(app.value('lessonHint'), /Ошибка 1 из 1/);
   app.click('#nextBtn');
+  assert.equal(app.element('coachPanel').hidden, false);
   assert.equal(app.element('sessionResult').hidden, true);
   assert.equal(app.element('sessionInsightDetails').hidden, true);
   assert.equal(app.element('sessionInsightDetails').open, false);
@@ -934,13 +967,14 @@ test('coach switches between fingers, both thumbs and the opposite Shift without
   assert.deepEqual(active(), ['l-index']);
 
   app.nativeInput('Е');
-  assert.equal(app.value('coachChar'), '✓');
-  assert.equal(app.value('coachHand'), '');
-  assert.equal(app.value('coachSub'), '');
-  assert.equal(app.element('coachShift').hidden, true);
+  assert.equal(app.element('coachPanel').hidden, true);
+  assert.equal(app.element('sessionResult').hidden, false);
   assert.equal(app.selector('.shift-target'), null);
   assert.deepEqual(active(), []);
   app.click('#nextBtn');
+  assert.equal(app.element('coachPanel').hidden, false);
+  assert.equal(app.element('coachShift').hidden, true);
+  assert.equal(app.value('coachSub'), '');
   assert.equal(app.value('coachChar'), 'а');
   assert.deepEqual(active(), ['l-index']);
 });
