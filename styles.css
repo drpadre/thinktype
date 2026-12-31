@@ -1,4 +1,4 @@
-/* ===== ThinkType — ThinkPad T495s blind typing trainer ===== */
+/* ===== ThinkType ===== */
 
 :root {
   --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
@@ -99,7 +99,7 @@ html[data-theme="light"] {
 
 * { box-sizing: border-box; }
 
-html { min-height: 100%; }
+html { min-height: 100%; scrollbar-gutter: stable; }
 
 body {
   margin: 0;
@@ -113,6 +113,12 @@ body {
 }
 
 button { font-family: inherit; }
+[hidden] { display: none !important; }
+
+:where(button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 
 .bg-orb {
   position: fixed;
@@ -202,6 +208,42 @@ button { font-family: inherit; }
   flex-wrap: wrap;
 }
 
+.text-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.text-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  min-height: 38px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.text-option:hover, .text-option:focus-within { color: var(--text); }
+
+.text-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .text-option { min-height: 44px; }
+}
+
 .segmented {
   display: flex;
   align-items: center;
@@ -257,47 +299,13 @@ html[data-theme="light"] .segmented button.active {
 
 .icon-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
 
-/* ===== Тема словаря ===== */
-
-.topic-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.topic-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--dim);
-  padding-left: 2px;
-}
-
-.topic-switch {
-  flex-wrap: wrap;
-  border-radius: 13px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.topic-switch button {
-  font-size: 11.5px;
-  letter-spacing: 0.015em;
-  padding: 6px 11px;
-  border-radius: 10px;
-}
-
 /* ===== Stats ===== */
 
 .stats-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 26px;
-  flex-wrap: wrap;
-  padding: 11px 18px;
+  padding: 13px 0;
   border-radius: 16px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -309,12 +317,15 @@ html[data-theme="light"] .segmented button.active {
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 64px;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 clamp(12px, 2vw, 25px);
 }
 
+.stat + .stat { border-inline-start: 1px solid var(--border); }
+
 .stat-label {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -322,8 +333,12 @@ html[data-theme="light"] .segmented button.active {
 }
 
 .stat-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: clamp(21px, 2vw, 27px);
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -332,22 +347,31 @@ html[data-theme="light"] .segmented button.active {
 
 .stat-value small {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--dim);
-  margin-left: 4px;
+  color: var(--muted);
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
+.stat-value .percent-symbol { font-size: 0.62em; margin-left: -3px; }
+#errors { margin-left: 3px; }
 #errors.has-errors { color: var(--bad); }
 
 .progress-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 0 1 260px;
+  min-width: 165px;
   margin-left: auto;
+}
+
+.session-time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-track {
@@ -418,44 +442,109 @@ html[data-theme="light"] .typing-card {
   flex-wrap: wrap;
 }
 
-.lesson-title {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.lesson-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.session-phase {
+  padding: 5px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--current-ring);
   color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.session-phase.is-review {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.lesson-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .lesson-hint {
-  font-size: 11.5px;
-  color: var(--dim);
+  margin: 9px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 
+.settings-notice { margin-top: 3px; color: var(--accent); }
+
 .text-display {
-  margin-top: 10px;
-  min-height: 118px;
-  max-height: 230px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 2px 2px 4px;
+  margin-top: 8px;
+  min-width: 0;
+  overflow: clip;
   font-family: var(--font-mono);
+  font-variant-ligatures: none;
   font-size: clamp(19px, 2.1vw, 26px);
   line-height: 1.62;
   letter-spacing: 0.015em;
   user-select: none;
-  cursor: default;
+  cursor: text;
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
-.text-display::-webkit-scrollbar { width: 6px; }
-.text-display::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.typing-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
 
-.line {
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  min-height: 1.62em;
+.typing-card:has(.typing-input:focus-visible):not(.completed) {
+  border-color: var(--current-ring);
+}
+
+.typing-card.completed .typing-input { display: none; }
+
+.session-result {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.session-result h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.session-result p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.session-result .btn { justify-self: start; }
+.session-result > :empty { display: none; }
+
+.text-display > .line {
+  width: max-content;
+  padding: 8px 12px 18px;
+  white-space: pre;
+  transform-origin: left center;
+}
+
+.text-display > .line.justified {
+  min-width: 100%;
+  text-align-last: justify;
 }
 
 .char {
@@ -499,6 +588,45 @@ html[data-theme="light"] .typing-card {
   border-radius: 2px;
   background: currentColor;
   opacity: 0.28;
+}
+
+.char.char-focus::before,
+.char.char-issue::before {
+  content: "";
+  position: absolute;
+  inset: auto auto -14px 50%;
+  width: 70%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent-2);
+  opacity: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.char.char-issue::before {
+  height: 5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bad);
+}
+
+.char.char-issue[data-repeat-label]::before {
+  content: attr(data-repeat-label);
+  background: linear-gradient(var(--bad), var(--bad)) center bottom / 100% 2px no-repeat;
+  width: 100%;
+  height: 13px;
+  color: var(--bad);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 10px;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.char.char-selected-issue {
+  color: var(--bad);
+  background: var(--error-bg);
+  box-shadow: 0 0 0 1px var(--error-ring);
 }
 
 .char.current.space {
@@ -561,6 +689,7 @@ html[data-theme="light"] .typing-card {
 
 .status-msg.error { color: var(--bad); }
 .status-msg.success { color: var(--good); font-weight: 600; }
+.status-msg:empty { min-height: 0; flex-basis: 0; }
 
 .typing-actions {
   display: flex;
@@ -758,6 +887,7 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
 /* ===== Keyboard ===== */
 
 .keyboard-section {
+  --key-glow-gutter: 34px;
   margin-top: 14px;
   padding: 13px 16px 9px;
   border-radius: 22px;
@@ -774,7 +904,7 @@ html[data-theme="light"] .keyboard-section {
 
 .keyboard-scroll {
   overflow-x: auto;
-  padding-bottom: 4px;
+  margin: -6px -12px;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -784,7 +914,9 @@ html[data-theme="light"] .keyboard-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 760px;
+  /* Room for key shadows at both ends of the horizontal scroll range. */
+  padding: var(--key-glow-gutter);
+  min-width: calc(760px + 2 * var(--key-glow-gutter));
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1131,39 +1263,57 @@ html[data-theme="light"] .arrow-cluster .key {
 
 @media (max-width: 960px) {
   .app { padding: 16px 16px 28px; }
-  .stats-bar { gap: 16px; }
   .hands { padding: 2px 6px; }
   .hand-svg { width: 82px; height: 90px; }
 }
 
 @media (max-width: 720px) {
   .topbar { align-items: flex-start; }
-  .topic-bar { gap: 6px; margin-bottom: 9px; }
-  .topic-label { display: none; }
-  .topic-switch { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-  .topic-switch::-webkit-scrollbar { display: none; }
-  .topic-switch button { white-space: nowrap; padding: 6px 10px; }
   .brand-text p { font-size: 11px; }
   .coach { flex-wrap: wrap; }
   .hands { display: none; }
-  .stats-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
-  .progress-wrap { grid-column: 1 / -1; margin-left: 0; }
   .typing-card { padding: 14px 15px 10px; }
-  .lesson-hint { display: none; }
   .keyboard-section { padding: 11px 10px 8px; }
+  .keyboard-scroll { margin-inline: -8px; }
   .coach-badge { width: 58px; height: 58px; font-size: 22px; }
   .coach-finger { font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  .stat { padding-inline: 4px; align-items: center; }
+  .stat-label { letter-spacing: 0; }
+  .stat-value { justify-content: center; row-gap: 2px; }
+  .stat-value small { flex-basis: 100%; text-align: center; }
+  #errors { margin-left: 0; }
+  .typing-header { gap: 8px; align-items: flex-start; }
+  .progress-wrap { flex: 1 1 100%; margin-left: 0; }
+}
+
+@media (pointer: coarse), (max-width: 560px) {
+  .typing-input {
+    position: static;
+    width: 100%;
+    min-height: 42px;
+    height: auto;
+    margin: 8px 0 6px;
+    padding: 8px 12px;
+    clip-path: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--panel-2);
+    color: var(--text);
+    font: 16px var(--font-ui);
+  }
+
+  .typing-input::placeholder { color: var(--muted); opacity: 1; }
 }
 
 @media (max-height: 820px) and (min-width: 721px) {
   .app { padding-top: 12px; padding-bottom: 18px; }
   .topbar { margin-bottom: 8px; }
-  .topic-bar { margin-bottom: 8px; }
-  .topic-switch button { padding: 5px 10px; }
-  .stats-bar { padding: 8px 16px; margin-bottom: 10px; }
+  .stats-bar { padding: 8px 0; margin-bottom: 10px; }
   .typing-card { padding: 12px 20px 9px; }
-  .text-display { min-height: 96px; max-height: 156px; margin-top: 6px; line-height: 1.5; }
-  .line { min-height: 1.5em; }
+  .text-display { margin-top: 6px; line-height: 1.5; }
   .coach { min-height: 78px; padding: 8px 16px; margin-top: 10px; }
   .coach-badge { width: 58px; height: 58px; font-size: 23px; }
   .hand-svg { width: 84px; height: 90px; }
@@ -1332,105 +1482,6 @@ html[data-theme="light"] .arrow-cluster .key {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.45;
-}
-
-.problem-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-bottom: 8px;
-}
-
-.problem-group:last-child { margin-bottom: 0; }
-
-.problem-lang {
-  flex: none;
-  margin-top: 5px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  background: rgba(110, 231, 183, 0.1);
-  border: 1px solid rgba(110, 231, 183, 0.25);
-}
-
-.problem-body {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: 1;
-  min-width: 0;
-}
-
-.problem-subrow {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.problem-sublabel {
-  margin-top: 6px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
-  white-space: nowrap;
-}
-
-.problem-chip.char-chip {
-  border-color: rgba(251, 113, 133, 0.42);
-  background: rgba(251, 113, 133, 0.08);
-}
-
-.problem-chip.char-chip .problem-token {
-  min-width: 16px;
-  text-align: center;
-}
-
-.problem-chip.combo-chip {
-  border-color: rgba(110, 231, 183, 0.32);
-  background: rgba(110, 231, 183, 0.06);
-}
-
-.problem-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.problem-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.problem-chip .problem-token {
-  max-width: 210px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.problem-chip .problem-count {
-  font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--bad);
-  background: rgba(251, 113, 133, 0.14);
-  border-radius: 99px;
-  padding: 2px 6px;
 }
 
 .finger-rows {
@@ -1625,11 +1676,11 @@ html[data-theme="light"] .modal-backdrop {
 
 .keyboard[data-layout="mech"],
 .keyboard[data-layout="mac"] {
-  min-width: 820px;
+  min-width: calc(820px + 2 * var(--key-glow-gutter));
 }
 
 .keyboard[data-layout="compact"] {
-  min-width: 720px;
+  min-width: calc(720px + 2 * var(--key-glow-gutter));
 }
 
 /* Mac-стрелки: ← и → во всю высоту, ↑ и ↓ половинной высоты */
@@ -1654,6 +1705,13 @@ html[data-theme="light"] .modal-backdrop {
 
 @media (max-width: 720px) {
   .keyboard-head { justify-content: center; }
+}
+
+@media (min-width: 960px) {
+  /* The widest layout fits here. Let shadows extend past the keyboard without
+     adding padding to the desktop layout. */
+  .keyboard-scroll { overflow: visible; margin: 0; padding-bottom: 4px; }
+  .keyboard-section { --key-glow-gutter: 0px; }
 }
 
 @media (max-height: 820px) and (min-width: 721px) {

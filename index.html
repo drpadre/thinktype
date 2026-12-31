@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThinkType — тренажёр слепой печати для программистов</title>
+  <meta name="description" content="Тренажёр слепой печати с русскими и английскими псевдословами и автоматическим разбором ошибок." />
+  <title>ThinkType — тренажёр слепой печати</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,20 +23,24 @@
         </div>
         <div class="brand-text">
           <h1>ThinkType</h1>
-          <p>Тренажёр слепой печати для программистов</p>
+          <p>Слепая печать на русском и английском</p>
         </div>
       </div>
 
       <div class="controls">
-        <div class="segmented" id="langSwitch" role="group" aria-label="Язык">
-          <button type="button" data-lang="ru" class="active">RU</button>
-          <button type="button" data-lang="en">EN</button>
+        <div class="segmented" id="langSwitch" role="group" aria-label="Язык упражнения">
+          <button type="button" data-lang="ru" class="active" aria-pressed="true" aria-label="Русский">RU</button>
+          <button type="button" data-lang="en" aria-pressed="false" aria-label="Английский">EN</button>
         </div>
-        <div class="segmented" id="modeSwitch" role="group" aria-label="Режим">
-          <button type="button" data-mode="words" class="active">Слова</button>
-          <button type="button" data-mode="text">Текст</button>
-          <button type="button" data-mode="symbols">Символы</button>
-          <button type="button" data-mode="drill" title="Повторить слова и символы, в которых были ошибки">Ошибки</button>
+        <div class="text-options" role="group" aria-label="Состав текста">
+          <label class="text-option" for="capitalsToggle">
+            <input type="checkbox" id="capitalsToggle" checked />
+            <span>Заглавные</span>
+          </label>
+          <label class="text-option" for="punctuationToggle">
+            <input type="checkbox" id="punctuationToggle" checked />
+            <span>Пунктуация</span>
+          </label>
         </div>
         <button type="button" class="btn btn-ghost stats-toggle" id="statsToggle" title="Статистика занятий и журнал ошибок">
           <span aria-hidden="true">📊</span> Статистика
@@ -47,50 +52,52 @@
     </header>
 
     <main>
-      <section class="topic-bar" aria-label="Тема словаря">
-        <span class="topic-label" id="topicLabel">Тема</span>
-        <div class="segmented topic-switch" id="topicSwitch" role="group" aria-label="Тема словаря"></div>
-      </section>
-
-      <section class="stats-bar" aria-label="Статистика">
+      <section class="stats-bar" aria-label="Показатели сессии">
         <div class="stat">
-          <span class="stat-label">Скорость</span>
-          <span class="stat-value"><span id="cpm">0</span><small>знаков/мин</small></span>
+          <span class="stat-label" title="Сколько символов пройдено за минуту активного набора">Скорость</span>
+          <span class="stat-value"><span id="cpm">—</span><small>симв./мин</small></span>
         </div>
         <div class="stat">
-          <span class="stat-label">Точность</span>
-          <span class="stat-value"><span id="accuracy">100</span><small>%</small></span>
+          <span class="stat-label" title="Насколько равномерны интервалы между нажатиями">Ритмичность</span>
+          <span class="stat-value"><span id="rhythm">—</span><small>из 100</small></span>
         </div>
         <div class="stat">
-          <span class="stat-label">Ошибки</span>
-          <span class="stat-value" id="errors">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Время</span>
-          <span class="stat-value" id="time">00:00</span>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-track" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-          <span class="progress-label" id="progressLabel">0%</span>
+          <span class="stat-label" title="Доля символов, набранных с первой попытки">Точность</span>
+          <span class="stat-value"><span id="accuracy">100</span><span class="percent-symbol">%</span><small id="errors">0 ошибок</small></span>
         </div>
       </section>
 
-      <section class="typing-card" id="typingCard" aria-label="Задание">
+      <section class="typing-card" id="typingCard" aria-labelledby="lessonTitle">
         <div class="typing-header">
-          <span class="lesson-title" id="lessonTitle">Русские слова</span>
-          <span class="lesson-hint">Ошибка не пропускает дальше — нажмите правильную клавишу</span>
+          <div class="lesson-heading">
+            <span class="session-phase" id="sessionPhase">Тренировка</span>
+            <h2 class="lesson-title" id="lessonTitle">Русские псевдослова</h2>
+          </div>
+          <div class="progress-wrap">
+            <span class="session-time" id="time" role="timer" aria-label="Время сессии">00:00</span>
+            <div class="progress-track" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-label" id="progressLabel">0%</span>
+          </div>
         </div>
-        <div class="text-display" id="textDisplay" aria-live="polite"></div>
+        <p class="lesson-hint" id="lessonHint">Набирайте текст по подсветке. После ошибки нажмите нужную клавишу.</p>
+        <p class="lesson-hint settings-notice" id="settingsNotice" role="status" hidden>Настройки применятся к следующему тексту.</p>
+        <div class="text-display" id="textDisplay" lang="ru" tabindex="0" role="region" aria-label="Текст задания"></div>
+        <input class="typing-input" id="typingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поле для набора текста" aria-describedby="lessonHint textDisplay" placeholder="Коснитесь, чтобы печатать" />
+        <section class="session-result" id="sessionResult" aria-labelledby="resultTitle" aria-live="polite" hidden>
+          <h3 id="resultTitle">Сессия завершена</h3>
+          <p id="resultSummary"></p>
+          <button type="button" class="btn btn-ghost" id="findErrorBtn" hidden>Показать ошибку</button>
+        </section>
         <div class="typing-footer">
           <span class="status-msg" id="statusMsg" role="status"></span>
           <div class="typing-actions">
             <button type="button" class="btn btn-ghost" id="restartBtn" title="Начать задание заново">
               <span aria-hidden="true">↻</span> Заново
             </button>
-            <button type="button" class="btn btn-primary" id="nextBtn" title="Другое задание">
-              Другое задание <span aria-hidden="true">→</span>
+            <button type="button" class="btn btn-primary" id="nextBtn" hidden>
+              К разбору ошибок <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
@@ -134,18 +141,17 @@
   </div>
 
   <div class="modal-backdrop" id="statsModal" hidden>
-    <div class="modal stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle" aria-describedby="statsModalDescription">
       <div class="modal-head">
         <div>
           <h2 id="statsModalTitle">Статистика и разбор ошибок</h2>
-          <p class="modal-sub">История занятий и журнал ошибок хранятся локально в вашем браузере</p>
+          <p class="modal-sub" id="statsModalDescription">История занятий и журнал ошибок хранятся в этом браузере.</p>
         </div>
         <button type="button" class="icon-btn" id="statsClose" aria-label="Закрыть" title="Закрыть (Esc)">✕</button>
       </div>
       <div class="modal-body" id="statsBody"></div>
       <div class="modal-foot">
         <button type="button" class="btn btn-ghost" id="clearStatsBtn">Очистить статистику</button>
-        <button type="button" class="btn btn-primary" id="drillFromStatsBtn">Тренировать ошибки <span aria-hidden="true">→</span></button>
       </div>
     </div>
   </div>

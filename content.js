@@ -1,1133 +1,685 @@
-/* ===== ThinkType — словари и тексты по темам ===== */
+/* ThinkType — локальная генерация псевдослов */
 'use strict';
 
-window.THINKTYPE_CONTENT = {
-  /* Тема: id + подписи для RU и EN */
-  topics: [
-    { id: 'dev', ru: 'Программирование', en: 'Programming' },
-    { id: 'vibe', ru: 'Вайбкодерский', en: 'Vibe coding' },
-    { id: 'talk', ru: 'Разговорный', en: 'Conversational' },
-    { id: 'php', ru: 'PHP', en: 'PHP' },
-    { id: 'python', ru: 'Python', en: 'Python' },
-    { id: 'rust', ru: 'Rust', en: 'Rust' },
-    { id: 'mysql', ru: 'MySQL', en: 'MySQL' },
-    { id: 'postgres', ru: 'PostgreSQL', en: 'PostgreSQL' },
-  ],
+(() => {
+  // Основа моделей — слова из прежних словарей и предложений ThinkType.
+  // Разговорные формы весят больше, редкие сочетания дополнены вручную.
+  const DATA = {
+    ru: {
+      words: `
+        а абзац абстрагирование абстрактные абстрактный абстракции абстракция автобус автозагрузка
+        автозагрузчик автоматически автоочистка агент агента агенту агрегат агрегатная агрегатных агрегаты
+        агрегация адаптер адрес адресов аккуратно активируют актёром алгоритм альтернативу анализ анализа
+        анализировать анимация аннотации аннотация аптека аптеку аргумент аргументами аргументы архитектура
+        асинхронная асинхронность ассоциативный атрибут атрибуты аутентификация база базе базой базу базы
+        байт байткод байты балансировка беды без безопасно безопасность безопасный береги берут берёза
+        бесконечны библиотека библиотеку билет билеты ближайшая ближайшего близко блок блока блокировать
+        блокировка блокировки блокировок блоком бобр больше больших большое большой большую будет будешь
+        будто булево буфер буфера буферизация бывает быстрее быть в важная важнее вайбкодинг вакуум валидатор
+        валидация вариант вариантам вариантами вариантов ввод ввода веб вебхук ведомые вектор версии версий
+        версия версиями версиях весна ветвление ветер вечер вечера вечером вещь взаимоблокировка взъерошить
+        взял видел видимости видимость виноватого виртуализация виртуальное виртуальный включается включение
+        вкусно владелец владельца владение владением владеть вложенность вложенный вложенных вместе внедрение
+        внедрения внешнего внешние внешний внимание внутри во вода воды возврат возврата возвращаемое
+        возвращаемых возвращает возвращать возможно возникает возникают вопрос вопроса вопросительного
+        воскресенье воспроизводилась восстановление восстановлением врач времена времени временно временный
+        время врёт все всем всемирному вслепую вставка вставке вставки вставлять вставь встретимся встреча
+        встроенный всё вторичный второе входа вхождения вчера вчерашняя въезд выбери выбирать выбор выборка
+        выборки выборку вывод вывода выводит выдаёт вызов вызывает вызываться вызывающему выключи выполнение
+        выполнении выполнения выполняет выполняется выражается выражение выражению выражения выручил
+        выспаться выхода выходит выходной выходные выходных вычисленного вычисляет вычислять вьюга
+        галлюцинации гарантирует где генератор генераторное генерация генерируемый гипертекст гипотеза
+        гистограмма глобальное глубине говорить гонка гонки город городу горячо гость готов готовить
+        готовности готовое готовый готовых графический грозу группам группировать группировка группировки
+        гулять давай давно даже дай дальше данные данным данными данных дат даты даёт дверь движка движок
+        двоичного двоичный двойному двух декоратор делает делать делают делегирование день дерева дерево
+        десериализация деструктор десятью дешевле диаграмма диалог диапазон диапазона диапазонов диапазону
+        динамический директива диспетчер дифф длинный длины для до добавлением добавляет добавляй добавляют
+        добейся доброе доверяй договорились дождь доказывает докстрока документ документа документам
+        документация документирование документируйте долго долговечность должен должна должно доллара дольше
+        домен домой дополнение допускает допустим допущения дорога дороге доступ доступны друг других другое
+        дубликат дублирование дёшев его еда единого если есть ещё её же жизни жизнь жить журнал жёлудь
+        жёрдочка за забирает забудь забыл зависимостей зависимости зависимость зависимостями зависит завтра
+        завтрак заголовка заголовки заголовок заготовка загружает загрузки задавай задача задачу задают
+        задаёт задаётся заехать заимствование заимствований заимствованный заимствовать зайду закажем заказ
+        закрывает закрыт замедляет заменили замените замену заменяет заменяют заменён заметка заметках
+        замыкание замыкания заново занят записи запись запрещает запрос запроса запросами запросов запросы
+        запуск запуска запускает запускается запускал запускать запусти запустить застряла зафиксируй
+        захватывать зачем защита защищает звонок здесь здорово зелёным зима знаешь знака значение значением
+        значении значений значению значения зонт и игнорируйте идеальный идемпотентную идентификатор
+        идентификация идея из избавляет избыточность извини изменение изменений изменения изменить изменяемая
+        изменяемости изменяемость изменяемый изменяемым изменяемыми изменённые изолирует изоляции изоляция
+        изъян или имеет имени именованные импорт импорта имя имён иначе индекс индекса индексация индексе
+        индексирование индексированным индексировать индексом индексы инкапсуляция инструмент интеграция
+        интервал интересно интерполяция интерпретатор интерфейс интерфейсы исключение исключения исполняемый
+        использовать использует используют исправление исправь историю источника итеративный итератор
+        итерации итерационный итерация их ищет ищут к кавычка каждая каждое каждому кажется как камилятор
+        канал каналы кардинальность карта кафе качество квартира кеш кино клавиша класс класса классов классы
+        кластер кластерном кластерный клиент клиентов клонирование ключ ключа ключами ключевое ключевым
+        ключей ключи ключом ключу клён книга кнопка когда код кода кодировка кодировки кодом коду коллекции
+        коллекцию коллекция команда командой команды комбинаций комментариев комментарии комментарий коммит
+        коммите коммитом коммиты компилировать компилятор компилятора компоновка конвейер конечно
+        конкатенацией конкатенация конкретика конкурентность консистентность консоль константа конструктор
+        контейнер контекст контекста контекстный контекстным контракт контроллер конфигурация
+        конфигурирование конца концепт концепция копирование копирования копировать копируй копируются копию
+        копия коридоре короткая коротким короткое кортеж кортежи который кофе крайних красиво крейт кресло
+        криптография критерий куда купи куплю куртка куртку кухне кухня куча куче кэш кэша лаконично левого
+        левой левый легко легче лежит лекарство лекарством лениво ленивый лето летом лету либо лимит лимон
+        лимоном ловит ловят логи логика логирование логов ложном ложь локализация локальной ломать лучше
+        лучший любой любую любые людей лямбда магазин магические магия макрос маленькая маленькие мало малым
+        мама маме манифеста маршрут маршрутизатор массив массива массивам массивы массовой масштабирование
+        машина медленнее медленно между межъярусный мемоизация менеджер менеджером меня менять места месте
+        местное место метаданные метакласс метод методы метро мешает миграция минуту мне много
+        многоверсионность многопоточность множества множество могут модели модель модификатор модуле модули
+        модуль модуля может можно молоко молча момент момента мониторинг монолит мост мосту мудрёное музей
+        музею музыка мусора мы мёртвые на набережной набор набросок наверное наверх наводка нагрузку над
+        надень надо надёжного надёжной назвать называется называют накладных наличие напиток напишет нарезать
+        наследник наследование наследуется наследуют настроек настроение настройка настройки начала начало
+        начинается начинают начни не неверной него неделя незнакомый неизменяема неизменяемого неизменяемость
+        неизменяемый нейронка нельзя немного необъятный необязательного неочевидные неправильный
+        непредсказуемым непрерывный непустой несколько неудобна нить них ничего но новую новый новых
+        нормализация нравится нужен нужно нужны нужным нулевой нуля нумерации нумерует о об оба обед обеда
+        обещание обещают области область обновление обновлении обновления обновляется обновлять обобщение
+        обобщённые обозначают обрабатывать обработка обработчик образцу обратимой обратная обращаться обсудим
+        общаются общее общий общим общих общую объединение объединения объединять объект объекта объектом
+        объехать объявление объявления объявляется объявлять объявляют объяснение объяснения объяснит
+        объяснить объясняет объём обычная обычно обязан обязательно обёртка овощи ограничение ограничения
+        ограничено ограничивают одежда один одинаковых одна одним одного одной одном одному однопоточный одну
+        ожидаемого ожидание означает окна окно оконная оконные окружение он она оператор операций операцию
+        операция описание описывает описывают опиши опоздаю определять оптимизатор оптимизация
+        оптимизированной оптимизировать опыт организуют оркестрация освобождается освобождение осень основы
+        особого оставил останавливается остановка остановки осторожно от ответ ответа ответственность
+        отвечает отвечать отделить отдельном отдельным отдых отказоустойчивость откат отката откати откатить
+        откатов откатывать отключить открывают открывающего открывающий отладка отладке отладки отладочном
+        отладчик отличается отлично отменяет отправки отправляет отправь отпуск отрицательный отступ
+        отступами отступы отсутствие отъезд очевидные очень очередь очистка очистки ошибаться ошибка ошибками
+        ошибке ошибки ошибку ошибок падать пакет пакета пакетов пакеты памяти память папа папок параметр парк
+        пароль пароля пары пасту паттерн патч первая первичного первичному первичный первичным первой первый
+        перебирает перебор перебора перегрузка перед передай передают передаёт перезвонить переиспользование
+        переменная переменной переменные переместить перемещать перемещение переписывай пересборки пересказ
+        переформулировать перехвата перечисление перечисления перечислить перешла персистентность печати
+        печенье пиковую писать письмо пить пицца пиццу пишите пишут план плана плейсхолдер плюсом по побочный
+        поведение повтор повторить повторного повторное повторяй погода под подавить подарок подготовленные
+        подготовленный поддерживает поддерживать подзапрос подключают подключение подключений подожди
+        подскажи подсказать подсказка подставляют подсчёта подтверждать подтверждение подтверждения
+        подтверждённую подтверждённые подход подходит подчёркивание подчёркиваний подчёркивания подъезд
+        подъём поедем поезд пожалуйста пожелание позволяет позвони поздно позже поиск поиска пойти пока
+        покажет показывает показывать показывают покрывающий покупка полезный полиморфизм полиморфный полная
+        полнотекстовый получилось пользователь пользовательский пользователя пользы поменять помогает
+        помогают помощник помощь понедельник понедельника понравилась понятное понятной понятный понятным
+        понятными попробовать попроси порядка порядок после последовательности последовательность посмотри
+        посмотрим посуда поток потока потоками потоки потом похож почему почти пошагово появились появилось
+        пояс поясом права правилами правило правилу правильной правит правка правку праздник практика
+        превращает предел предикат предлагает предложит предок предположения предпочтение предсказуем
+        представление предупреждений предупреждения прежде преждевременная преобразование преобразования
+        прерывает префикс префикса при приватные приватный приведение привет приглашение приготовить приду
+        приеду применяет пример примеры примесь принимает приоритет присваивании присваивания причине пробка
+        пробки пробрасывает проверка проверки проверку проверь проверяемые проверяет проверяется проверяй
+        проверять проверяют проверяются программирования прогулка продукты проект проекта производительность
+        пройти прокси промпт промптить проси просила просит просить простой пространства пространство простые
+        простыми просят протокол прототип прототипный прототипы профилировщик процент процесс прочитает
+        прочитайте прошлый прошёл публичный пул пунктах пустое пустота пустым пусть путь путях пью пятница
+        работа работает работают работой работы равенства равенство равенству равносильна раз разбей
+        разбирает развёртывание разговор разделения различает размер размером разметка размещают разного
+        разных разрешает разрешай разъярить разъяснение разъём ранжирование рано распаковка распаковки
+        расписанию распределённый расслышал расходов расширение расширения расширяемый реактивный реализация
+        реализовать реализует ревью регистра регрессия регулярное режим режиме резервная резервную результат
+        результата результаты рекурсивный рекурсии рекурсия репликации репликация репозитории репозиторий
+        ресторан ресурса рефакторинг рецепт решение решений решения решил риск рисков ровно родителем
+        родителя родные ругани ручеёк ручных рынок рядом с сад сам самого самой сборка сборки сборку сборщик
+        сборщика сборщиком сбрасывать сбруя свет своего своими свой свойств свойства свойство своя связь
+        свёкла сгенерированный сгенерировать сглаживает сгруппированные сделай себя сегодня секционирование
+        селективность семь семья сервер сервера серверу серверы сериализация сериализуемый сессия сестра
+        сжатие сжимать сигнатура сильный символ символов символы синтаксис синтаксиса синхронный системе
+        системного скобка скобками скользко сколько скопировать скорее скоро скорости скриншот скрипт скрипта
+        скрывать скрытие скрыты скрыть слайс следующего следующее слишком слияние слияния слова словами
+        словари словарь слово словом сложнее сложность сломала служебную случаев случай случайное слушать
+        смешивай смешно сначала снег снижает снимают снимок снова со собирает собирается собирать собрание
+        событие событийный согласованно согласованность согласовать содержит соединение соединений соединения
+        соединяет соединять соединяют созвонимся созвониться создавать создания создают создаёт сократить
+        солнце соль сообщает сообщение сопоставление сопоставления сопоставляет сопрограмма сортировать
+        сортировка сортировки сортирует составной состояние сохранение сохранения сохраняет сохраняют спалось
+        спасают спасибо спецификация списка списки списком список списочное спокойной спорт спрашивать спроси
+        спросить спрятанной сравнение сравнений сравнения сравнивается сравнивать сравнить сразу срез срезом
+        ссылается ссылаться ссылка ссылке ссылку ссылок стабильность ставка стакан стандартный станет станция
+        старую старые старых статистика статистики статистику статический статическим стек стемминг стемминга
+        стиле стилем стиль стирает стоит стол столбец столбца столбце столбцом столбцу столбцы страниц
+        страница стрелочные строгий строгого строгое строится строк строка строкам строки строковый строку
+        структура структуры стул суббота субботу субд суммирует суп суперглобальные суть существующий
+        сущность сформулируй схема схему схлопывания сценарий счастливый считает считать считают счётчик
+        счётчика съедобный съезд съел съёжился съёмка съёмный таблиц таблица таблице таблицу таблицы
+        табличный таймаут так там твой тебя тег тега тегов текст текста текстовое текущего текущий тела
+        телефон тем тепло терминала теряет тест теста тестами тесте тестирование тестировать тесты тетрадь
+        техзадание тип типа типах типизация типов типу типы тихий товарищ токен токенизация токены только том
+        тот точечную точка точкой точнее трамвай транзакции транзакций транзакцию транзакция трансляция
+        трассировка требование требованием требует требуют тревога трейт трейты три триггер триггера триггеры
+        трудно трёх трёхъярусный ты у уведомление уверенно удаление удалении удаления удаляет удалять удачный
+        удачу удивляет удобен уже ужин указатели указатель улица улице улыбка умные умный умолчанию
+        уникальность уникальные уникальный уникальным упаковка упорядоченная упорядоченный упорядоченных
+        управляет управляют упреждающей упрощает уровень уровни ускоряет условие условием условий условию
+        условно успех устал усталый установкой устаревшие устаревший утверждение утверждений утечка утилита
+        уточнение уточни уточнить уточняй уточняют утро утром участок учебник учёта учётом фазан файл файла
+        файлов файловая файлом файлы факел факты фиксирует филин фильм фильтр фильтра фильтрации фильтрация
+        фильтровать фильтрует флаг флейта флюгер фонарь фоновая форма формат формата форматирование
+        форматировать форматные формулировка формулировок форточка фрагмент фрегат фреймворк функцией функции
+        функций функциональный функцию функция хитрых хлеб холодно хорошая хорошее хороший хороших хорошо
+        хотел хранения хранилище хранит хранить хранят хэш цапля цветы цедра целиком целостность цель центр
+        центра цепочка цех цикада цикл циклический циклы цитрус цокот чай часовой часовым частей части
+        частичный часто частые частью часы чат человек человека человеком чем через черновик черты чечётка
+        чиж числа число числом читаемость читает читается читать читают чтение чтения что чтобы чудесно
+        шаблон шаблона шаблоне шаблонизатор шаблонный шаг шага шагам шаги шифрование школа шлюз шум шёлк
+        шёпот щавель щепка щетина щука щёголь щёлка щёлочь щётка экватор экземпляр экономит экономичнее экран
+        экранирование экранирования эксперимент элемент элемента элементов элементу элементы эмаль эмулятор
+        эргономика эскиз эстафета эта этаж эталон этим это этого этой этом этот этюд эхо юг юла юнит юность
+        юркий я яблоко является являются явная явно явного явной ядро язык языка языке ярус ясного ясности
+        ячейка ящерица
+      `,
+      common: `
+        а автобус адрес актёром аптека аптеку билет билеты ближайшая близко больше большое большой будешь в
+        важная весна ветер вечер вечера вечером взял видел вкусно вместе внимание вода вопрос воскресенье
+        врач встретимся встреча всё вчера вчерашняя выключи выручил выспаться выходной выходные выходных где
+        город городу горячо гость готов готовить готовый грозу гулять давай давно дверь день до доброе
+        договорились дождь долго домой дорога дороге друг еда же за забудь забыл завтра завтрак заехать зайду
+        закажем заказ занят звонок здесь здорово зима знаешь зонт и извини или интересно к кажется как кафе
+        квартира кино ключи книга конечно коридоре кофе красиво кресло куда купи куплю куртка куртку кухне
+        кухня легко лекарство лекарством лето летом лимон лимоном магазин мама маме машина медленно меня
+        места месте метро минуту мне молоко мост мосту музей музею музыка мы на набережной наверное надень
+        надо называется напиток настроение начало не неделя немного новый нравится нужно обед обеда обещание
+        обещают обсудим обязательно овощи одежда окна окно она опоздаю осень оставил остановка осторожно
+        ответ отдых отлично отправки отправь отпуск очень папа парк пасту первой передай перезвонить письмо
+        пить пицца пиццу по погода подарок подожди подскажи поедем поезд пожалуйста позвони поздно покупка
+        получилось помощь понедельник понедельника понравилась попробовать после посмотри посмотрим посуда
+        почти праздник привет приглашение приготовить приду приеду пробка пробки прогулка продукты пройти
+        просила просить прошлый прошёл путь пью пятница работа работы раз разговор рано расслышал ресторан
+        рецепт решил родные рынок с сад свет сегодня семь семья сестра сильный скользко сколько скорее скоро
+        слова слушать смешно снег снова собрание созвонимся созвониться солнце соль спалось спасибо спокойной
+        спорт стакан станция стоит стол стул суббота субботу суп счастливый считать твой тебя телефон тепло
+        тетрадь товарищ том трамвай тревога трудно ты у уже ужин улица улице улыбка устал усталый утро утром
+        учебник фильм хлеб холодно хороших хорошо хотел цветы центр центра чай часы человек читать что
+        чудесно школа шум экран эта этаж этим это этот юг я яблоко язык
+      `,
+    },
+    en: {
+      words: `
+        a aborts absent abstract abstraction acceptance access accuracy action activate actor adapt adapter
+        add added address addresses adds adjust advice after again against agent agentic aggregate agreement
+        airport algorithm alias all allocation allow allows almost along alter alternative always am
+        ambiguity an analyze and anger animal annotation annotations another answer answers any apartment
+        append apple applies approach approval arc architecture are argument arguments around arrange array
+        arrays arrive arrived arrow artifact as ask asked asking asks assert assertion assertions assignment
+        assigns assistant associative assumption assumptions async at attempt attribute attributes
+        authenticate authentication authorization authorize autocommit autoincrement autoload autoloader
+        automatically automation autonomy autovacuum autumn available await away awkward axiom b back backend
+        background backslash backup bad bag bakery balancing balcony bank baseline basket batch be beach
+        beats beautiful bedroom before begins behavior bench benchmark benchmarking best bet better between
+        bicycle big bigint binary binding birthday blame blanket blindly blizzard block blocks boilerplate
+        book bookshop bool boolean borrow borrower borrowing both bottle bound box boxer brace bracket
+        brainstorm branching bread break breakfast breeze bridge brin broke brother browse btree budget
+        buffer buffers bug bugfix bugs build building builds built bulk bullets bundle bus butter buy buzz by
+        bytecode bytes cache caching cafe cake call callable callback called caller camera can candle cannot
+        capability caps capture car cardinality careful cargo carpet carrot carry case cases cash cast
+        casting catch catches caught cell center certainty chained chaining chair change changed changelog
+        changes changing channel channels character characters charset chat cheap cheaper check checked
+        checklist checkpoint checks checksum cheese chicken child chocolate choice chose chunk cinema city
+        clarification clarify clarity class classification clean cleanup clear cleared clever client clients
+        clock closes closure closures clothes cloud cluster clustered coalesce coax code codebase codegen
+        coffee cold collapsing collation collection colon column columns combinations come coming comma
+        command commands comment comments commit commits committed common compare compares comparison
+        comparisons compilation compile compiler completion complex complexity compose composer composite
+        composition comprehension compress compression computed computes concat concatenation concise
+        concurrency concurrent condition conditional conditions confidence config configuration confirmation
+        confirmed conflict connection consistency consistently console const constant constraint constraints
+        construct constructor container context contextual contiguous continuation contract control
+        controller convention conversation conversion cook cookie copied copy copying coroutine correction
+        correctness could count counts coupling cousin covering covers crate create credentials criteria
+        criterion cryptography cte ctes cup cursor curtain customer daemon dashboard data database dataclass
+        dataclasses datetime daughter day dead deadlock debug debugger debugging decided decimal decision
+        decisions declaration declare declared decoding decorator decorators decoupling decrypt deep def
+        default define defined definition delegation delete delivery demand demonstration dependencies
+        dependency depends deploy deployment deprecation derive describe describes description
+        deserialization destruction destructor destructure destructuring detail detect deterministic
+        deviation diagnose diagnostics dict dictionaries dictionary did diff different dinner directive
+        directory disabled discussion dispatcher distribution do docblock docstring docstrings doctor
+        document documentation does dollar domain done door dot double down download dozen draft driver
+        drizzle drop dump dunder duplicate duplication durable duration early easier easy echo edge edit
+        efficiency effort egg element elements elevator elif else email emptiness empty encode encoding
+        encrypt encryption end endpoint engine entry enum enumerate enumeration enums environment eq equality
+        erases error errors escape escapes evaluation evening every everyone everything exact exactly example
+        examples exception exceptions excite excludes execution exert existing expand expectation explain
+        explains explanation explicit explicitly exploration expression extend extends extension extensions
+        extern extraction facts fail failure false family faster father favourite features feedback festival
+        fetching few file files filesort filter filtering filters fine fires first fix fjord float floating
+        flow flower fluff fly followup food for forbids foreach foreign forest forget fork form format
+        formatted formatting fox fragment framework freed freeze friday friend from front frontend fruit full
+        fulltext function functionality functions funny fuzz gain galaxy garbage garden gaze generate
+        generated generating generation generator generators generic generics gift gin gist give gives glass
+        global go goal goes good got graceful grandmother grants grape graph great green group grouping
+        groups guard guest guidance guideline hair hall hallucination hallucinations hallway handle handler
+        handles handling handy happens happy hard harder hardware has hash hashing hat have having haze head
+        header healthy heap heart hello help helped helps hidden hide hierarchy highlighting hint history
+        hoax hold holds holiday home hospital hosting hot hotel hour house how html htmlspecialchars human
+        hungry husband hydration hypothesis i idea idempotency idempotent identifier if ignore immutability
+        immutable impl implement implementation implements import important imports improvement in include
+        increment indent indentation index indexed indexes indexing inherit inheritance initialization
+        injection inline innodb input insert inserted insertion inside inspection installation installing
+        installs instance instant instead instruction int integer integration integrity intent interface
+        interpolation interpret interpretation interpreter interrupt interval into invitation is isolates
+        isolation it items iterable iterate iterates iteration iterator iterators itertools its itself jacket
+        jagged jam jasmine jazz jewel jig jigsaw jingle join joining joins joint joke jolt journal journey
+        joyful json jsonb judge juggle juice junction junior juniper keep keeps kernel key keys keyword
+        kitchen knife know lambda lamp language large last late latency laugh launch layout lazy leak left
+        leftmost legacy lemon len length let lets letter level levels library lies lifetime light like liked
+        limit limitation limits lines linking linting list listing lists literal little live lizard load
+        loading loads local localization locally lock locking log logger logging logic logs long longer looks
+        lookup lookups loop loses loud low luck lunch lynx machine macro magazine magic maintaining
+        maintenance make makes manage manager manual many map mapping mark market markup marshalling match
+        matches matching matrix may maybe maze mb me meal means meat mechanism medicine meet meeting memory
+        merging message metadata method methods metrics metro migrate migration milk minute mirror mismatch
+        missing mix mixer mocking mod mode model modification modular module modules monday money monitoring
+        month more morning mother mountain mounting move moved movie much multithreading multiversion museum
+        music mut mutability mutable mutation mvcc my myisam name named names namespace namespaces navigation
+        near nearest neck need needed needs negative neighbor neighbour nested nesting never new newer
+        newspaper next nextval nice night no noise non none noon nose not notation notebook notes nothing
+        notification notify notion null nullability nullable number numbers object objects observation
+        observe obvious ocean of off office offline offset often oil old on once one ones onion online only
+        onyx opcode opening operand operation operator optimization optimize optimized optimizer option
+        options or orange orchestration order ordered ordering other out outcome outline outlive output
+        outside over overflow overhead override own owner ownership oxygen package packet page paginate
+        pagination paint pairs panic paper paragraph parallelism parameter parent park parse parser parsing
+        part partial partition partitions parts party pass passenger passing password pasta paste patch path
+        patient pattern pay payload pdo peace pen pencil people pepper per percent perfect performance
+        permission persistence pg pharmacy phone photo php phpinfo piano pick picture piece pillow pip
+        pipeline pixel pizza place placeholder plan planning plate platform please pocket poem point pointer
+        pointers police polling polymorphism pool pooling portability postgresql potato precision predicate
+        prediction preference prefetch prefix premature prepared preprocessing present pretty prevents price
+        primary print println priority private probability probe problem procedure process processing produce
+        profiler profiling program project promise prompt propagation properties property proposal protect
+        protected protocol prototype proves provider provisioning public publish publishing purge put python
+        quail quaint quake quartz quay queen quench queries query quest question questions queue quiet quill
+        quilt quince quit quiver quiz quota quote race races radio rain raise range ranking razor rc read
+        reading readme readonly reads ready real reallocation really reason reasoning rebasing rebuild
+        receipt receiving recipe recognition recommend recommendation record recovery recursion recursive red
+        redirect redo reduces refactor reference references refers refinement reflection reflex refresh
+        refreshed regex region register registration regression regular relation relax release releases
+        reload relying remember removes rendering repeat repeatable repeated repetition rephrase replace
+        replaced replacement replicas replicate replication repository representation reproducible request
+        requests require required requirement reservation reset resolution resource response responsibility
+        rest restart restate restaurant restoration restore restores restoring restriction result retention
+        retried retrieval return returned returning returns reuse reversal reversible revert review revision
+        rewrite rice rich ride right ring risk risks river road roll rollback rollbacks room rotation round
+        route routing row rows rule rules run runs runtime rust sad safely safety salad salt same sample sand
+        sandwich sanitization sanitize saturation saturday sauce save savepoint saves say scaling scanner
+        scenario schedules scheduling schema school scope screenshot script search searches searching season
+        seat seats second secondary secret section security see seen sees select selection selectivity
+        semantics semicolon send sending sentence separate sequence serializable serialization serialize
+        server serves service session set sets setter setting seven several shadowing shall sharding shared
+        sharing she shell ships shirt shoe shop short should show shown shows sick side sign signal signature
+        silent silently silver simplify single sister sit six size sizzle ski sleep slice slow slower slows
+        small smart smile smoke snack snapshot snippet snow so soap sock socket sofa soft solution some
+        something soon sorry sort sorted sorting soup source south space speak spec special specification
+        speed speeds spelled spend split splits spoon sport spring sprintf sql squad squall square squirrel
+        stack staging stairs standard start starts stat state statement statements static staticmethod
+        station statistics status stay stemming step steps still stone stop stopping stops storage store
+        stored stores storm story stranger strategy stream streaming street strict string strings strlen
+        strong struct structure stuck student study style subclass submission subquery subscribe subscription
+        substitution success sugar suggest suggestion suggests suit suits summary summer sums sun sunday
+        superglobals supermarket supports suppressed sure surprising sweet swim synchronization synchronous
+        syntax sys system table tables tag tagging take taken takes talk target task tax taxi tea teacher
+        telephone television tell tells temperature template temporary ten terminal terrible test testcase
+        testing tests text than thank thanks that the theatre their them then thing think thinking thirsty
+        this thread threading threads three threshold throttling through throughput throws ticket tickets
+        time timeout timer times timestamp timestamptz timings tired to today together token tolerance tomato
+        toml tomorrow tone too tool tooling tooth topaz town trace tracing tracking tracks traffic train
+        trait traits transaction transactions transfer transfers transform transformation transition
+        translation transmission transport travel traversal tree tricky trigger trip trouble troubleshooting
+        trousers true trust try tuple turn turns tutorial tweak two type typed types typing umbrella
+        uncertainty uncle under underscore understand understanding unification union unique uniqueness
+        university unpack unpacking unpredictable unsafe unset until unwrap up update updating upgrade upload
+        urls us usage use user uses using usual utc utility uuid vacation vacuum validate validates
+        validation value values var varchar variable variables variant variants vector vegetable vegetables
+        vehicle vendor verbosity verifiable verification verified version versioning versions vex vibe viewer
+        virtual virtualenv visibility visit voice wait wake wal walk walking wall wallet walrus want warm
+        warning warnings was wash watch water wax way we weather webhook webroot week weekend well were what
+        wheel when where which while whole why wife will wind window wine winter wish with without wizard
+        woman wonder word wording work worked worker workflow works world worry would wrap wrapper write
+        writes writing written wrong xenon xeric xylem xylophone year yellow yesterday yield yields you young your zeal zebra zenith
+        zigzag zinc zipper zippy zone
+      `,
+      common: `
+        a actor address after again airport almost along am an and animal answer apartment apple around
+        arrive as asked at autumn bad bag bakery balcony bank basket be beach beautiful bedroom before bench
+        better bicycle birthday blanket book bookshop bottle bread breakfast bridge brother building bus
+        butter buy by cafe cake call camera candle car careful carpet carrot cash catch center chair check
+        cheese chicken child chocolate cinema city clean clever clock clothes cloud coffee cold come coming
+        cook could cousin cup curtain customer daughter day decided did dinner do doctor door driver early
+        easy egg elevator email empty evening everyone everything family father favourite festival fine first
+        flower food for forest forget friday friend fruit funny garden gift glass go good got grandmother
+        grape great guest hair hall hallway happy hat have head healthy heart hello help helped holiday home
+        hospital hot hotel hour house how hungry husband i idea important in invitation is it jacket jam
+        journey juice key keys kitchen knife know lamp last late laugh left lemon let letter library light
+        like liked little looks lunch magazine map market maybe me meal meat medicine meet meeting message
+        metro milk minute mirror monday money month morning mother mountain movie much museum music my name
+        near nearest neck need neighbor neighbour new newspaper nice night noon nose not notebook ocean off
+        office oil on one onion or orange order out outside over page paint paper parent park party passenger
+        pasta patient pay peace pen pencil people pepper perfect pharmacy phone photo piano picture piece
+        pillow pizza place plate platform please pocket poem police potato present pretty price problem
+        promise put question quiet radio rain ready really reason receipt recipe recommend red remember rest
+        restaurant rice rich ride ring river road room round sad salad salt same sand sandwich saturday sauce
+        school season seat seats secret see seen send sentence seven shall she shirt shoe shop short show
+        sick side sign silver sister sit size ski sleep slow small smile smoke snack snow so soap sock sofa
+        soft some soon sorry soup south space speak special spend spoon sport spring square stairs station
+        stay still stone stop store storm story street strong student study style sugar suit summer sun
+        sunday supermarket sure sweet swim table take talk taxi tea teacher telephone television tell
+        temperature terrible than thank thanks that the theatre thing think thirsty this ticket tickets time
+        tired to today together tomato tomorrow tooth town traffic train travel tree trip trouble trousers
+        true try turn umbrella uncle understand university until us usual vacation vegetable vegetables
+        vehicle visit voice wait wake walk walking wall wallet want warm was wash watch water way we weather
+        week weekend well what where wife will wind window wine winter wish with woman wonder word work
+        worked world worry would write wrong year yellow yesterday you young your
+      `,
+    },
+  };
 
-  /* ---------- Русские тексты (предложения из документации и живой речи) ---------- */
-  ruText: {
-    dev: [
-      'Короткая функция делает одну вещь, и её легко тестировать.',
-      'Имя переменной должно отвечать на вопрос, что здесь лежит.',
-      'Ошибки лучше обрабатывать там, где о них есть контекст.',
-      'Логи пишут для людей, а не для компилятора.',
-      'Преждевременная оптимизация делает код сложнее без пользы.',
-      'Интерфейс это контракт, который нельзя ломать молча.',
-      'Зависимости стоит обновлять по одной и под тестами.',
-      'Дублирование дешевле неверной абстракции.',
-      'Таблица решений читается легче вложенных условий.',
-      'Тест должен падать по правильной причине.',
-      'Публичный ключ можно показывать всем, приватный нельзя.',
-      'Кэш требует ясного ответа, когда его сбрасывать.',
-      'Мудрёное регулярное выражение замените понятной функцией.',
-      'Миграция базы должна быть обратимой.',
-      'Описание проекта отвечает на три вопроса: что, зачем, как запустить.',
-      'Пароль в репозитории это утечка, даже если репозиторий закрыт.',
-      'Хороший интерфейс предсказуем и не удивляет ошибками.',
-      'Код пишут один раз, а читают много раз.',
-      'Время в базе хранят по всемирному времени, а показывают местное.',
-      'Очередь сглаживает пиковую нагрузку.',
-      'Идемпотентную операцию можно безопасно повторить.',
-      'Комментарий объясняет почему, а не что.',
-      'Сортировка дат как строк работает только для единого формата.',
-      'Маленькая правка без теста это ставка на удачу.',
-      'Лучше явная ошибка, чем тихий неправильный результат.',
-      'Сначала добейся ясности, потом скорости.',
-      'Пишите код так, будто его будет читать незнакомый человек.',
-      'Каждая абстракция должна скрывать сложность, а не создавать её.',
-      'Прежде чем спрашивать, почему не работает, прочитайте сообщение об ошибке.',
-      'Тест без утверждений ничего не доказывает.', 'Функция с десятью аргументами просит разделения.',
-      'Глобальное состояние делает поведение непредсказуемым.',
-      'Понятное имя экономит больше времени, чем короткое.',
-      'Сообщение об ошибке должно говорить, что делать дальше.',
-      'Не игнорируйте предупреждения компилятора.',
-      'Настройка должна быть явной, а не спрятанной в глубине кода.',
-      'Одна ответственность на модуль упрощает замену частей.',
-      'Правка без объяснения в коммите стирает историю решений.',
-      'Уровни логов помогают отделить шум от беды.',
-      'Если код трудно назвать, возможно, он делает слишком много.',
-      'Ревью ищет ошибки, а не виноватого.',
-      'Документируйте неочевидные решения, а не очевидные строки.',
-    ],
-    vibe: [
-      'Промпт должен быть коротким и понятным.',
-      'Агент сам правит файлы, пока я пью кофе.',
-      'Опиши задачу словами, а код пусть напишет модель.',
-      'Контекст важнее хитрых формулировок.',
-      'Сначала попроси план, потом разрешай писать код.',
-      'Дай модели примеры входа и ожидаемого выхода.',
-      'Не переписывай всё заново, попроси точечную правку.',
-      'Длинный чат теряет нить, начни новый.',
-      'Тесты ловят галлюцинации быстрее человека.',
-      'Попроси объяснить решение простыми словами.',
-      'Одна задача один промпт, не смешивай всё сразу.',
-      'Пусть агент покажет дифф перед коммитом.',
-      'Если модель застряла, сформулируй задачу иначе.',
-      'Скриншот ошибки часто заменяет абзац текста.',
-      'Уточни ограничения: версия, стиль, зависимости.',
-      'Хороший промпт похож на хорошее техзадание.',
-      'Спроси несколько вариантов и выбери лучший.',
-      'Не доверяй коду, который не запускал.',
-      'Ревью человеком всё ещё обязательно.',
-      'Сгенерировать легко, поддерживать сложнее.',
-      'Пусть агент сначала прочитает существующий код.',
-      'Обратная связь по шагам работает лучше ругани.',
-      'Зафиксируй удачный промпт в заметках.',
-      'Вайбкодинг ускоряет прототипы, но не отменяет основы.',
-      'Попроси список рисков и крайних случаев.',
-      'Формат ответа задавай явно: список, таблица, патч.',
-      'Токены контекста не бесконечны, береги их.',
-      'Маленькие коммиты спасают от больших откатов.',
-      'Сделай так, чтобы ошибка воспроизводилась одной командой.',
-      'Модель уверенно врёт, проверяй факты.',
-      'Разбей большую задачу на маленькие проверяемые шаги.',
-      'Попроси агента перечислить допущения перед работой.',
-      'Если ответ слишком длинный, попроси суть в трёх пунктах.',
-      'Сначала исправь сборку, потом добавляй функции.',
-      'Пусть модель объяснит свой выбор и предложит альтернативу.',
-      'Не копируй код вслепую: запусти и проверь.',
-      'Файл с правилами проекта помогает агенту не ошибаться в стиле.',
-      'Уточняй формат: без воды, только код и команды.',
-      'Ошибку из терминала вставь целиком, а не пересказ.',
-      'Сгенерированный тест проверяет сгенерированный код.',
-      'Если правка сломала другое место, откати и опиши точнее.',
-      'Хорошая задача содержит цель, ограничения и критерий готовности.',
-      'Не проси идеальный код на первой итерации.', 'Спроси, что может пойти не так на старых данных.',
-      'Повторяй один и тот же тест, пока он не станет зелёным.',
-    ],
-    talk: [
-      'Привет! Как прошёл твой день?',
-      'Спасибо, всё хорошо. А у тебя?',
-      'Давай встретимся в семь вечера у метро.',
-      'Купи, пожалуйста, хлеб и молоко по дороге домой.',
-      'Я немного опоздаю, пробки на мосту.',
-      'Что будешь пить: чай или кофе?',
-      'Позвони маме, она просила перезвонить.',
-      'В выходные обещают дождь и сильный ветер.',
-      'Посмотри, пожалуйста, это письмо до отправки.',
-      'Мне нужно заехать в аптеку за лекарством.',
-      'Ты уже решил, куда поедем летом?',
-      'Кажется, я оставил ключи на кухне.',
-      'Давай закажем пиццу и посмотрим фильм.',
-      'На улице холодно, надень куртку.',
-      'Сколько стоит билет до центра?',
-      'Я забыл, как называется этот магазин.',
-      'Подожди минуту, я почти готов.',
-      'Спасибо за помощь, очень выручил!',
-      'Извини, я не расслышал вопрос.',
-      'Эта книга мне понравилась больше первой.',
-      'Утром я пью чай с лимоном.',
-      'Мы договорились созвониться после обеда.',
-      'Осторожно, здесь скользко!',
-      'Передай, пожалуйста, соль.',
-      'Мне нравится гулять по городу вечером.',
-      'Ты не знаешь, где здесь ближайшая остановка?',
-      'Я давно хотел попробовать этот рецепт.',
-      'Отправь мне адрес, я приеду.',
-      'Хороших выходных, до понедельника!',
-      'Как здорово, что всё получилось!',
-      'Доброе утро! Как спалось?', 'Спасибо большое, ты меня очень выручил.',
-      'Давай созвонимся после работы и всё обсудим.', 'Я взял билеты на субботу, места у окна.',
-      'Не забудь зонт, обещают грозу.', 'Что приготовить на ужин: суп или пасту?',
-      'Мне понравилась вчерашняя прогулка по набережной.', 'Пожалуйста, выключи свет в коридоре.',
-      'Ты уже видел новый фильм с этим актёром?', 'Я зайду в магазин и куплю овощи.',
-      'Подскажи, как пройти к музею.', 'У меня завтра важная встреча, надо выспаться.',
-      'Давай встретимся на том же месте, что и в прошлый раз.', 'Осторожно, горячо!',
-      'Спасибо за приглашение, обязательно приду.',
-    ],
-    php: [
-      'Скрипт начинается с открывающего тега.',
-      'Переменная начинается со знака доллара.',
-      'Строки соединяют точкой, а не плюсом.',
-      'Функция подсчёта возвращает число элементов массива.',
-      'Массив это упорядоченная карта ключей и значений.',
-      'Оператор строгого сравнения проверяет и тип, и значение.',
-      'Функция длины строки считает байты, а не символы.',
-      'Функция подсчёта символов различает кодировки.',
-      'Класс поддерживает интерфейсы, трейты и абстрактные методы.',
-      'Конструктор класса начинается с двух подчёркиваний.',
-      'Автозагрузка классов избавляет от ручных подключений.',
-      'Менеджер пакетов управляет зависимостями и версиями.',
-      'Файл настроек пакета хранит список зависимостей проекта.',
-      'Случайное число для пароля берут из надёжного источника.',
-      'Функцию фильтрации используют для проверки адресов.',
-      'Исключение прерывает выполнение до ближайшего блока перехвата.',
-      'Фильтр ввода важнее фильтра вывода, но нужны оба.',
-      'Функция экранирования защищает вывод от внедрения тегов.',
-      'Запросы в базу делают через подготовленные выражения.',
-      'Соединение с базой открывают один раз на запрос.',
-      'Сессия хранит данные пользователя между запросами.',
-      'Функция заголовка отправляет его до вывода тела.',
-      'Буферизация вывода позволяет поменять заголовки позже.',
-      'В новых версиях появились именованные аргументы и стрелочные функции.',
-      'Типы свойств и возвращаемых значений проверяются при выполнении.',
-      'Пространства имён задают ключевым словом объявления.',
-      'Функция преобразования применяет функцию к каждому элементу.',
-      'Своя функция сравнения сортирует массив как нужно.',
-      'Файл подключают с требованием остановки при ошибке.',
-      'Оператор объединения с пустым значением даёт значение по умолчанию.',
-      'Открывающий тег сообщает серверу, что начинается код.',
-      'Переменные в этом языке не требуют объявления типа.',
-      'Массив может хранить любые значения под своими ключами.',
-      'Слияние строк называют конкатенацией.', 'Строгое сравнение возвращает ложь при разных типах.',
-      'Приведение типов лучше делать явно.',
-      'Суперглобальные массивы доступны в любой области видимости.',
-      'Метод класса может быть статическим и вызываться без объекта.',
-      'Наследование ограничено одним родителем.', 'Приватные свойства скрыты от внешнего кода.',
-      'Объединение типов появилось в новых версиях языка.',
-      'Атрибуты заменили старые комментарии-аннотации.',
-      'Обработка ошибок перешла с предупреждений на исключения.',
-      'Встроенный сервер удобен для локальной отладки.',
-      'Кэш операций ускоряет повторное выполнение скрипта.',
-      'Точка входа проекта обычно называется файлом запуска.',
-    ],
-    python: [
-      'В языке блок задаётся отступами, а не скобками.',
-      'Список можно нарезать срезом от начала до конца.',
-      'Кортеж отличается от списка тем, что его нельзя изменить.',
-      'Словарь хранит пары ключ и значение.',
-      'Функция длины возвращает число элементов коллекции.',
-      'Генератор вычисляет элементы по одному и экономит память.',
-      'Строка в этом языке неизменяема.',
-      'Индексация списка начинается с нуля.',
-      'Отрицательный индекс считает с конца.',
-      'Менеджер контекста закрывает файл автоматически.',
-      'Исключение ловят блоком перехвата и уточняют имя через ключевое слово.',
-      'Модуль готовых классов создаёт методы автоматически.',
-      'Класс наследуется от родителя и вызывает его методы через служебную функцию.',
-      'Срез создаёт копию списка, а не ссылку на него.',
-      'Списочное включение заменяет простой цикл с добавлением.',
-      'Оператор вхождения проверяет наличие элемента в коллекции.',
-      'Функция сортировки возвращает новый список, а метод сортирует текущий.',
-      'Аргументы по умолчанию лучше не делать изменяемыми.',
-      'Виртуальное окружение изолирует зависимости проекта.',
-      'Файл со списком зависимостей фиксирует версии пакетов.',
-      'Функция печати выводит текст в стандартный поток вывода.',
-      'Оператор импорта ищет модуль в путях поиска.',
-      'Словарь принимает ключ только неизменяемого типа.',
-      'Утверждение помогает проверять предположения при отладке.',
-      'Декоратор принимает функцию и возвращает новую функцию.',
-      'Итератор выдаёт элементы по одному через функцию следующего шага.',
-      'Цепочка сравнений равносильна двойному условию.',
-      'Цикл перебирает элементы, а не числа счётчика.',
-      'Символ подчёркивания хранит результат, который не нужен.',
-      'Докстрока это первая строка модуля или функции.',
-      'Функция диапазона не создаёт список, а экономит память.',
-      'Асинхронная функция объявляется отдельным словом.',
-      'Всё в этом языке является объектом.', 'Отступы являются частью синтаксиса, а не стилем.',
-      'Функция без явного возврата возвращает пустое значение.',
-      'Множество хранит только уникальные элементы.', 'Словари сохраняют порядок вставки ключей.',
-      'Оператор распаковки разбирает коллекцию на части.',
-      'Оператор присваивания внутри выражения экономит строку.',
-      'Форматные строки подставляют значения в шаблон.',
-      'Аннотации типов не проверяются во время выполнения.',
-      'Менеджер контекста гарантирует освобождение ресурса.',
-      'Модуль перебора комбинаций ускоряет перебор.',
-      'Виртуальное окружение активируют перед установкой пакетов.',
-      'Файл сборки описывает зависимости и метаданные проекта.',
-      'Цикл с условием останавливается при ложном значении.',
-      'Исключение можно подавить контекстным менеджером.',
-      'Генераторное выражение экономичнее списка.',
-    ],
-    rust: [
-      'Язык системного программирования требует одного владельца значения.',
-      'Когда владелец выходит из области видимости, память освобождается.',
-      'Перемещение передаёт владение без копирования.',
-      'Простые типы копируются при присваивании.',
-      'Заимствование бывает общим или изменяемым.',
-      'Допустим либо один изменяемый, либо много общих заимствований.',
-      'Ссылка не может жить дольше своего владельца.',
-      'Переменная по умолчанию неизменяема.',
-      'Ключевое слово изменяемости разрешает менять значение.',
-      'Переменная может скрыть старую через второе объявление.',
-      'Тип необязательного значения означает значение или его отсутствие.',
-      'Тип результата означает успех или ошибку.',
-      'Оператор вопросительного знака пробрасывает ошибку наверх.',
-      'Выражение сопоставления разбирает перечисление по вариантам.',
-      'Перечисление может хранить данные внутри вариантов.',
-      'Трейт описывает общее поведение типов.',
-      'Реализация вывода задаёт текстовое представление значения.',
-      'Времена жизни обозначают связь ссылок с данными.',
-      'Умные указатели управляют владением в куче.',
-      'Срез это ссылка на непрерывный участок данных.',
-      'Строковый тип хранит данные в куче.',
-      'Итератор выдаёт элементы лениво, пока его просят.',
-      'Каналы передают данные между потоками безопасно.',
-      'Отсутствие сборщика мусора не отменяет проверку памяти.',
-      'Компилятор ловит гонки данных ещё до запуска.',
-      'Макрос сравнения проверяет равенство значений в тесте.',
-      'Атрибут вывода автоматически реализует частые трейты.',
-      'Пакет создают командой создания проекта.',
-      'Сборщик собирает проект и запускает тесты.',
-      'Файл манифеста хранит имя пакета и зависимости.',
-      'Модуль объявляют ключевым словом, а файл ищут по имени модуля.',
-      'Изменяемая ссылка запрещает обращаться к данным иначе.',
-      'Каждое значение имеет время жизни и владельца.', 'Заимствование не забирает владение.',
-      'Изменяемая ссылка гарантирует отсутствие других ссылок.',
-      'Пакет собирается в исполняемый файл или библиотеку.',
-      'Модули организуют код в дерево файлов и папок.',
-      'Перечисления заменяют магические числа понятными вариантами.',
-      'Пустота выражается явно, а не пустым значением.',
-      'Оператор вопросительного знака возвращает ошибку вызывающему.',
-      'Черты ограничивают типы и описывают поведение.',
-      'Обобщённые типы работают без накладных расходов.',
-      'Замыкания могут захватывать окружение по ссылке или значению.',
-      'Потоки общаются через каналы, а не через общую память.',
-      'Компилятор объясняет ошибку и предлагает исправление.',
-      'Тесты размещают рядом с кодом в отдельном модуле.',
-      'Сборка в отладочном режиме медленнее оптимизированной.',
-      'Документация из комментариев проверяется сборщиком.',
-    ],
-    mysql: [
-      'Движок транзакций поддерживает транзакции и внешние ключи.',
-      'Таблица этого движка хранит строки в кластерном индексе по первичному ключу.',
-      'Команда плана показывает план выполнения запроса.',
-      'Индекс ускоряет выборку, но замедляет запись.',
-      'Составной индекс работает по правилу самого левого префикса.',
-      'Функция над индексированным столбцом мешает использовать индекс.',
-      'Первичный ключ обязан быть уникальным и не пустым.',
-      'Внешний ключ ссылается на столбец с индексом или первичным ключом.',
-      'Транзакцию начинают командой начала транзакции.',
-      'Откат транзакции выполняет команда отката.',
-      'Подтверждение изменений делает команда подтверждения.',
-      'Уровень изоляции повторного чтения читает строки согласованно.',
-      'Блокировки строк возникают при обновлении и удалении.',
-      'Взаимоблокировка возникает из-за разного порядка блокировок.',
-      'Таблицу создают командой создания таблицы.',
-      'Строковый тип хранит строку переменной длины.',
-      'Тип даты и времени не хранит часовой пояс.',
-      'Функция текущего времени возвращает время сервера.',
-      'Оператор шаблона ищет по образцу, где процент означает любую строку.',
-      'Подчёркивание в шаблоне заменяет ровно один символ.',
-      'Группировка собирает строки для агрегатных функций.',
-      'Условие после группировки фильтрует сгруппированные строки.',
-      'Агрегатная функция считает число строк результата.',
-      'Соединение сопоставляет строки двух таблиц.',
-      'Левый вариант соединения сохраняет все строки левой таблицы.',
-      'Оператор объединения соединяет результаты запросов.',
-      'Ограничение задаёт число возвращаемых строк.',
-      'Таймаут блокировки задаёт переменная настройки сервера.',
-      'Индекс по столбцу с малым числом значений даёт мало пользы.',
-      'Резервную копию проверяют восстановлением, а не размером файла.',
-      'Таблица без первичного ключа неудобна для репликации.',
-      'Уникальный индекс не допускает двух одинаковых значений.',
-      'По умолчанию строка сравнивается без учёта регистра.',
-      'Строгий режим превращает предупреждения в ошибки.',
-      'Команда изменения таблицы применяет схему на лету.',
-      'План запроса показывает тип соединения и число строк.',
-      'Файловая сортировка включается, когда индекс не помогает.',
-      'Покрывающий индекс отвечает на запрос без чтения таблицы.',
-      'Фильтр по диапазону использует дерево индекса.', 'Мёртвые строки удаляет фоновая очистка.',
-      'Репликация передаёт журнал изменений на ведомые серверы.',
-      'Резервную копию снимают без остановки сервера.',
-      'Агрегатная функция с условием условно суммирует значения.',
-      'Оконная функция считает по группам строк.',
-      'Ограничение внешнего ключа можно временно отключить.',
-      'Права пользователя ограничивают таблицы и команды.',
-    ],
-    postgres: [
-      'СУБД использует многоверсионность версий строк.',
-      'Устаревшие версии строк удаляет процесс очистки.',
-      'Обычная очистка не возвращает память системе, а полная делает это.',
-      'Тип счётчика заменён на генерируемый идентификатор.',
-      'Тип двоичного документа хранит документ и допускает индексы.',
-      'Индекс особого типа хорошо работает по документам и массивам.',
-      'Частичный индекс строится только по нужным строкам.',
-      'План запроса показывает команда анализа плана.',
-      'Пользовательский тип создают командой создания типа.',
-      'Функция последовательности возвращает её следующее значение.',
-      'Оконные функции считают агрегаты без схлопывания строк.',
-      'Функция нумерации нумерует строки внутри окна.',
-      'Общий табличный запрос начинается ключевым словом.',
-      'Рекурсивный запрос ссылается на себя через слово рекурсии.',
-      'Ошибка внутри транзакции отменяет её до конца.',
-      'Точка сохранения называется точкой отката внутри транзакции.',
-      'Сериализуемый уровень изоляции может откатить транзакцию.',
-      'Тип момента времени хранит момент с часовым поясом.',
-      'Строка в этой СУБД это текст, а не массив байт.',
-      'Оператор возврата возвращает изменённые строки.',
-      'Команда массовой загрузки загружает данные из файла или потока.',
-      'Функцию триггера вызывает событие вставки, изменения или удаления.',
-      'Индекс дерева подходит для равенства и диапазонов.',
-      'Индекс для больших таблиц дёшев на упорядоченных данных.',
-      'Схема это пространство имён для таблиц и функций.',
-      'Поиск с учётом языка и стемминга делает полнотекстовый индекс.',
-      'Расширение статистики собирает статистику запросов.',
-      'Журнал упреждающей записи делает подтверждённую запись надёжной.',
-      'Настройка кэша страниц задаёт размер буфера.',
-      'Индекс по выражению строится от вычисленного значения.',
-      'Таблицы наследуют типы и ограничения.', 'Массив хранит несколько значений в одном столбце.',
-      'Функция слияния возвращает первый непустой аргумент.',
-      'Функция длины массива возвращает число элементов.',
-      'Пользовательский домен добавляет проверку к типу.',
-      'Ограничение проверки выполняется при вставке строки.',
-      'Триггер запускается до или после изменения.',
-      'Функция возвращает строки таблицы через описание множества.',
-      'Уровень изоляции читает только подтверждённые данные.', 'Хэш-индекс ищет только по равенству.',
-      'Статистика обновляется после изменений в таблице.',
-      'Автоочистка запускается по расписанию самой СУБД.',
-      'Пул соединений снижает нагрузку от множества клиентов.',
-      'Откат сохраняет состояние базы до начала транзакции.',
-      'Формат хранения времени зависит от типа столбца.',
-      'Расширения добавляют типы и функции без пересборки.',
-    ],
-  },
+  const START = '^^^';
+  const END = '$';
+  const ALPHABETS = { ru: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя', en: 'abcdefghijklmnopqrstuvwxyz' };
+  const STOPS = '.?!';
+  const CLAUSE_MARKS = ',:;';
+  const LENGTHS = [2, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 9, 10];
+  const CONNECTORS = {
+    ru: {
+      opening: ['когда', 'если', 'пока', 'хотя'],
+      hinge: ['а', 'но', 'зато', 'поэтому', 'словно'],
+      inside: ['через', 'после', 'вместо', 'около', 'перед', 'между'],
+    },
+    en: {
+      opening: ['when', 'if', 'while', 'although'],
+      hinge: ['but', 'and', 'yet', 'so', 'though'],
+      inside: ['under', 'beyond', 'before', 'after', 'inside', 'around'],
+    },
+  };
+  const models = new Map();
 
-  /* ---------- English texts (docs sentences and phrases) ---------- */
-  enText: {
-    dev: [
-      'A short function does one thing and is easy to test.',
-      'A variable name should say what it holds.',
-      'Handle errors where you have the context to do it.',
-      'Logs are written for people, not for the compiler.',
-      'Premature optimization makes code harder without gain.',
-      'An interface is a contract you cannot break silently.',
-      'Update dependencies one at a time under tests.',
-      'Duplication is cheaper than a wrong abstraction.',
-      'A decision table is easier to read than nested conditions.',
-      'A test should fail for the right reason.',
-      'A public key can be shared, a private key never.',
-      'A cache needs a clear answer for when it is cleared.',
-      'Replace a tricky regex with a clear function.',
-      'A database migration should be reversible.',
-      'A README answers three questions: what, why, how to run.',
-      'Good code is written once and read many times.',
-      'Time in a database is stored in UTC and shown locally.',
-      'An idempotent operation can be retried safely.',
-      'A comment explains why, not what.',
-      'Better a loud error than a silent wrong result.',
-      'Clarity first, speed second.',
-      'A small fix without a test is a bet on luck.',
-      'Read the error message before asking why it does not work.',
-      'A test without assertions proves nothing.', 'A function with ten arguments asks to be split.',
-      'Global state makes behavior unpredictable.', 'A clear name saves more time than a short one.',
-      'An error message should say what to do next.', 'Do not ignore compiler warnings.',
-      'Configuration should be explicit, not hidden deep in code.',
-      'One responsibility per module makes parts easy to replace.',
-      'A commit message without context erases the history of decisions.',
-      'Log levels separate noise from trouble.', 'If you cannot name the function, it does too much.',
-      'A review looks for bugs, not for blame.', 'Document surprising decisions, not obvious lines.',
-      'Write code as if a stranger will read it.',
-      'Every abstraction should hide complexity, not create it.',
-    ],
-    vibe: [
-      'Keep the prompt short and clear.',
-      'Give the model examples of input and output.',
-      'Ask for a plan before you allow code changes.',
-      'A long chat loses the thread, start a new one.',
-      'Tests catch hallucinations faster than a human does.',
-      'One task per prompt, do not mix everything at once.',
-      'Ask the agent to show the diff before a commit.',
-      'If the model is stuck, restate the task.',
-      'A screenshot of the error often beats a paragraph.',
-      'State the limits: version, style, dependencies.',
-      'A good prompt looks like a good spec.',
-      'Ask for a few options and pick the best one.',
-      'Do not trust code you have not run.',
-      'Human review is still required.',
-      'Generating code is easy, maintaining it is hard.',
-      'Let the agent read the existing code first.',
-      'Step by step feedback works better than anger.',
-      'Save a prompt that worked in your notes.',
-      'Ask for a list of risks and edge cases.',
-      'Make the bug reproducible with one command.',
-      'Small commits save you from big rollbacks.',
-      'The model lies with confidence, check the facts.',
-      'Context is more important than clever wording.',
-      'Split a big task into small verifiable steps.', 'Ask the agent to list its assumptions first.',
-      'If the answer is too long, ask for three bullets.', 'Fix the build first, then add features.',
-      'Ask the model to explain its choice and suggest an alternative.',
-      'Never paste code blindly, run it and check.',
-      'A project rules file helps the agent keep the style.',
-      'State the format: no fluff, only code and commands.',
-      'Paste the whole terminal error, not a summary.', 'A generated test checks the generated code.',
-      'If an edit broke something else, revert and describe better.',
-      'A good task has a goal, limits and a done criterion.',
-      'Do not ask for perfect code on the first iteration.', 'Ask what could go wrong with old data.',
-      'Run the same test again until it turns green.',
-    ],
-    talk: [
-      'Hello! How was your day?',
-      'Thanks, everything is fine. And you?',
-      'Let us meet at seven near the station.',
-      'Please buy some bread and milk on the way home.',
-      'I will be a little late, the traffic is bad.',
-      'Would you like tea or coffee?',
-      'Call your mother, she asked you to.',
-      'It looks like rain this weekend.',
-      'Check this email before I send it, please.',
-      'I need to stop at the pharmacy.',
-      'Have you decided where we go in summer?',
-      'I think I left my keys in the kitchen.',
-      'Let us order pizza and watch a movie.',
-      'It is cold outside, put on a jacket.',
-      'How much is a ticket to the center?',
-      'Sorry, I did not catch that.',
-      'Wait a minute, I am almost ready.',
-      'Thank you for your help!',
-      'This book was better than the first one.',
-      'I like walking around the city in the evening.',
-      'Do you know where the nearest bus stop is?',
-      'Send me the address and I will come.',
-      'Have a nice weekend, see you on Monday!',
-      'How great that everything worked out!',
-      'Good morning! Did you sleep well?', 'Thank you so much, you really helped me.',
-      'Let us call after work and talk it over.', 'I got tickets for Saturday, window seats.',
-      'Take an umbrella, a storm is coming.', 'What shall we cook: soup or pasta?',
-      'I liked the walk along the river yesterday.', 'Please turn off the light in the hallway.',
-      'Have you seen the new movie with that actor?', 'I will stop by the shop and buy vegetables.',
-      'Could you tell me the way to the museum?', 'I have an important meeting tomorrow, need sleep.',
-      'Let us meet at the same place as last time.', 'Careful, it is hot!',
-      'Thanks for the invitation, I will come.',
-    ],
-    php: [
-      'Every PHP variable starts with a dollar sign.',
-      'The dot operator joins two strings.',
-      'The count function returns the number of elements in an array.',
-      'The strict comparison operator checks both type and value.',
-      'mb_strlen counts characters while strlen counts bytes.',
-      'A constructor method is named __construct.',
-      'Composer installs and tracks package dependencies.',
-      'Prepared statements with PDO protect against SQL injection.',
-      'htmlspecialchars escapes output for HTML context.',
-      'A session stores user data between requests.',
-      'Namespaces are declared with the namespace keyword.',
-      'Arrow functions were added in PHP 8.',
-      'Named arguments let you pass values by parameter name.',
-      'Typed properties are checked at runtime.',
-      'The use statement imports names from another namespace.',
-      'The filter_var function validates email addresses and URLs.',
-      'The foreach loop iterates over arrays and objects.',
-      'Exceptions are caught with a try and catch block.',
-      'array_map applies a callback to every element.',
-      'json_encode turns PHP values into a JSON string.',
-      'The require statement stops the script if the file is missing.',
-      'A trait adds methods to a class without inheritance.',
-      'The opening tag tells the server that code begins.',
-      'Variables do not need a type declaration.', 'An array can hold any values under its keys.',
-      'Joining strings is called concatenation.', 'Strict comparison is false for different types.',
-      'Cast types explicitly instead of relying on magic.',
-      'Superglobals are available in every scope.', 'A static method is called without an object.',
-      'A class can extend only one parent.', 'Private properties are hidden from outside code.',
-      'Union types arrived in newer versions.', 'Attributes replaced old annotation comments.',
-      'Errors moved from warnings to exceptions.', 'The built in server is handy for local debugging.',
-      'The opcode cache speeds up repeated runs.',
-      'The entry point of a project is its front controller.',
-    ],
-    python: [
-      'Python uses indentation to define blocks.',
-      'A slice returns a new list from a range of indexes.',
-      'A tuple is immutable while a list can change.',
-      'A dictionary stores key value pairs.',
-      'Generators yield items one at a time and save memory.',
-      'Strings in Python are immutable.',
-      'A negative index counts from the end of the list.',
-      'The with statement closes a file automatically.',
-      'Dataclasses generate common methods for you.',
-      'The import statement searches for modules on sys.path.',
-      'A list comprehension builds a list in one expression.',
-      'The sorted function returns a new list.',
-      'A default argument should not be a mutable object.',
-      'A virtual environment isolates project dependencies.',
-      'Decorators wrap a function and return a new one.',
-      'An iterator returns items one by one with next.',
-      'Chained comparisons work like a double condition.',
-      'Functions are defined with the def keyword.',
-      'The range function yields numbers without building a list.',
-      'Docstrings document a module or a function.',
-      'The underscore name holds a value you do not use.',
-      'An async function is declared with the async keyword.',
-      'Everything in the language is an object.', 'Indentation is syntax, not style.',
-      'A function without return gives back nothing.', 'A set keeps only unique items.',
-      'Dictionaries keep insertion order of keys.', 'Unpacking splits a collection into parts.',
-      'The walrus operator assigns inside an expression.',
-      'Formatted strings put values into a template.', 'Type annotations are not checked at runtime.',
-      'A context manager always releases the resource.',
-      'The itertools module speeds up combinations.',
-      'Activate the virtual environment before installing.',
-      'The project file describes the build and dependencies.',
-      'A while loop stops when the condition is false.',
-      'An exception can be suppressed by a context manager.', 'A generator expression saves memory.',
-    ],
-    rust: [
-      'Every value in Rust has a single owner.',
-      'When the owner goes out of scope, the memory is freed.',
-      'A move transfers ownership without copying.',
-      'Types that implement Copy are copied on assignment.',
-      'Borrowing can be shared or mutable.',
-      'You can have many shared references or one mutable reference.',
-      'A reference cannot outlive its owner.',
-      'Variables are immutable by default.',
-      'The mut keyword allows changing a value.',
-      'The Option type means a value or no value.',
-      'The Result type means success or an error.',
-      'The question mark operator returns an error to the caller.',
-      'A match expression handles every variant of an enum.',
-      'Enums can carry data inside their variants.',
-      'A trait describes shared behavior of types.',
-      'The String type stores its data on the heap.',
-      'Iterators are lazy and yield values on demand.',
-      'Channels pass data between threads safely.',
-      'The compiler catches data races before the program runs.',
-      'Cargo builds the project and runs the tests.',
-      'The Cargo.toml file lists the package and its dependencies.',
-      'A module is declared with the mod keyword.',
-      'assert_eq compares two values in a test.',
-      'The derive attribute implements common traits.',
-      'Smart pointers like Box and Rc manage ownership.',
-      'A slice is a reference to a contiguous part of data.',
-      'Shadowing lets a new let reuse the same name.',
-      'Every value has an owner and a lifetime.', 'Borrowing never takes ownership.',
-      'A mutable reference excludes any other reference.',
-      'A crate builds into a binary or a library.', 'Modules arrange the code into a tree of files.',
-      'Enums replace magic numbers with named variants.', 'Null is absent, emptiness is spelled out.',
-      'The question mark returns the error to the caller.',
-      'Traits bound types and describe behavior.', 'Generics compile without runtime overhead.',
-      'Closures capture the environment by reference or value.',
-      'Threads talk through channels, not shared memory.',
-      'The compiler explains the error and suggests a fix.',
-      'Tests live next to the code in a module.', 'Debug builds are slower than optimized ones.',
-      'Documentation comments are checked by the tool.',
-    ],
-    mysql: [
-      'The InnoDB engine supports transactions and foreign keys.',
-      'EXPLAIN shows the plan the optimizer chose.',
-      'An index speeds up reads and slows down writes.',
-      'A composite index works by the leftmost prefix.',
-      'A function on an indexed column prevents using the index.',
-      'A primary key is unique and never null.',
-      'A foreign key references an indexed column or primary key.',
-      'START TRANSACTION begins a transaction.',
-      'ROLLBACK throws away the changes of a transaction.',
-      'COMMIT saves the changes of a transaction.',
-      'The REPEATABLE READ level reads rows consistently.',
-      'A deadlock happens when transactions lock rows in a different order.',
-      'VARCHAR stores a string of variable length.',
-      'DATETIME does not store a time zone.',
-      'LIKE matches a pattern where percent means any string.',
-      'An underscore in LIKE matches exactly one character.',
-      'GROUP BY groups rows for aggregate functions.',
-      'HAVING filters rows after grouping.',
-      'LEFT JOIN keeps all rows of the left table.',
-      'LIMIT caps the number of rows returned.',
-      'An index on a low cardinality column helps little.',
-      'A backup is verified by restoring it, not by its size.',
-      'A table without a primary key is awkward to replicate.',
-      'A unique index forbids duplicate values.', 'By default strings compare without case.',
-      'Strict mode turns warnings into errors.', 'Alter table changes the schema on the fly.',
-      'The plan shows the join type and row count.', 'Filesort starts when no index can help.',
-      'A covering index answers without reading the table.', 'A range filter uses the index tree.',
-      'A background purge removes dead rows.', 'Replication ships the change log to replicas.',
-      'A backup can be taken without stopping the server.',
-      'A conditional aggregate sums only matching rows.',
-      'A window function counts inside partitions.', 'A foreign key check can be disabled for a load.',
-      'Grants limit which tables and commands a user may run.',
-    ],
-    postgres: [
-      'PostgreSQL uses multiversion concurrency control.',
-      'VACUUM removes old row versions that are no longer needed.',
-      'A GIN index works well for jsonb and arrays.',
-      'A partial index covers only the rows you need.',
-      'EXPLAIN ANALYZE runs the query and shows real timings.',
-      'CTEs start with the WITH keyword.',
-      'WITH RECURSIVE builds a query that refers to itself.',
-      'An error inside a transaction aborts it until the end.',
-      'A savepoint lets you roll back part of a transaction.',
-      'RETURNING gives back the rows changed by a statement.',
-      'COPY loads data in bulk from a file or a stream.',
-      'A trigger function runs on INSERT, UPDATE or DELETE.',
-      'A B-tree index suits equality and range queries.',
-      'A BRIN index is cheap on large ordered tables.',
-      'A schema is a namespace for tables and functions.',
-      'Full text search uses stemming and dictionaries.',
-      'jsonb stores a JSON document in binary form.',
-      'The timestamptz type stores an instant with a time zone.',
-      'nextval returns the next value of a sequence.',
-      'WAL makes committed writes durable.',
-      'shared_buffers sets the size of the page cache.',
-      'A window function computes over rows without collapsing them.',
-      'row_number numbers rows inside a window.',
-      'The pg_stat_statements extension tracks query statistics.',
-      'An expression index is built from a computed value.',
-      'Tables can inherit columns and constraints.', 'An array holds several values in one column.',
-      'The coalesce function returns the first non null argument.',
-      'The array length function returns the element count.',
-      'A domain adds a check to an existing type.', 'A check constraint runs on every inserted row.',
-      'A trigger fires before or after a change.',
-      'A function returns rows through a set description.', 'Read committed only sees confirmed data.',
-      'A hash index serves equality lookups only.', 'Statistics are refreshed after table changes.',
-      'The database schedules its own cleanup.', 'A connection pool reduces the load of many clients.',
-      'A rollback restores the state before the transaction.',
-      'Storage format depends on the column type.',
-      'Extensions add types and functions without a rebuild.',
-    ],
-  },
+  function buildModel(lang) {
+    const { words, common } = DATA[lang];
+    const lexicon = new Set(words.trim().split(/\s+/));
+    const commonWords = new Set(common.trim().split(/\s+/));
+    const transitions = new Map();
+    const anchors = new Map(Array.from(ALPHABETS[lang], char => [char, []]));
 
-  /* ---------- English code snippets per topic ---------- */
-  enCode: {
-    php: [
-      "<?php\necho \"Hello, world!\";",
-      "function add($a, $b) {\n    return $a + $b;\n}",
-      "$user = ['name' => 'Ada', 'age' => 36];\necho $user['name'];",
-      "foreach ($items as $key => $value) {\n    echo $key, $value;\n}",
-      "$pdo = new PDO($dsn, $user, $pass);\n$stmt = $pdo->prepare('SELECT 1');",
-      "class User {\n    public function __construct(public string $name) {}\n}",
-      "$json = json_encode(['ok' => true]);\necho $json;",
-      "if (preg_match('/^\\d+$/', $id)) {\n    echo 'ok';\n}",
-      "declare(strict_types=1);\n\nfunction sum(int ...$nums): int {\n    return array_sum($nums);\n}",
-      "$items = array_filter($items, fn($x) => $x > 0);\necho count($items);",
-      "$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');\n$stmt->execute([$id]);\n$user = $stmt->fetch();",
-      "try {\n    $result = divide(10, 0);\n} catch (DivisionByZeroError $e) {\n    echo $e->getMessage();\n}",
-      "trait Loggable {\n    public function log(string $msg): void {\n        echo $msg;\n    }\n}",
-      "$hash = password_hash($password, PASSWORD_DEFAULT);\nif (password_verify($input, $hash)) {\n    echo 'ok';\n}",
-      "function up(int $n): int {\n    return $n * $n;\n}\n$squares = array_map('up', [1, 2, 3]);",
-      "$order = match ($status) {\n    'new' => 1,\n    'paid' => 2,\n    default => 0,\n};",
-    ],
-    python: [
-      "def greet(name):\n    return f\"Hello, {name}!\"",
-      "items = [x * 2 for x in range(5)]\nprint(items)",
-      "with open('data.txt') as f:\n    lines = f.readlines()",
-      "for i, item in enumerate(items):\n    print(i, item)",
-      "result = {k: v for k, v in pairs if v}",
-      "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int",
-      "try:\n    value = int(text)\nexcept ValueError:\n    value = 0",
-      "def total(*nums):\n    return sum(nums)",
-      "numbers = [1, 2, 3, 4]\nevens = [n for n in numbers if n % 2 == 0]",
-      "from pathlib import Path\n\ntext = Path('notes.txt').read_text()\nprint(text.splitlines())",
-      "def average(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)",
-      "counts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1",
-      "user = {'name': 'Ada', 'age': 36}\nfor key, value in user.items():\n    print(key, value)",
-      "def gen(n):\n    for i in range(n):\n        yield i * i",
-      "class User:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return self.name",
-      "with open('out.txt', 'w') as f:\n    f.write('done\\n')",
-    ],
-    rust: [
-      "fn main() {\n    println!(\"Hello, Rust!\");\n}",
-      "let mut count = 0;\ncount += 1;",
-      "fn add(a: i32, b: i32) -> i32 {\n    a + b\n}",
-      "let numbers: Vec<i32> = (1..=5).collect();",
-      "match result {\n    Ok(v) => println!(\"{}\", v),\n    Err(e) => eprintln!(\"{}\", e),\n}",
-      "struct Point {\n    x: f64,\n    y: f64,\n}",
-      "for item in &items {\n    println!(\"{}\", item);\n}",
-      "impl Point {\n    fn new(x: f64, y: f64) -> Self {\n        Self { x, y }\n    }\n}",
-      "fn divide(a: f64, b: f64) -> Option<f64> {\n    if b == 0.0 { None } else { Some(a / b) }\n}",
-      "let words: Vec<&str> = text.split_whitespace().collect();\nprintln!(\"{}\", words.len());",
-      "#[derive(Debug, Clone)]\nstruct User {\n    name: String,\n    age: u32,\n}",
-      "fn largest(list: &[i32]) -> i32 {\n    let mut max = list[0];\n    for &x in list {\n        if x > max { max = x; }\n    }\n    max\n}",
-      "let doubled: Vec<i32> = nums.iter().map(|x| x * 2).collect();",
-      "let text = String::from(\"hello\");\nlet len = text.len();\nprintln!(\"{} {}\", text, len);",
-      "impl User {\n    fn new(name: &str) -> Self {\n        Self { name: name.to_string(), age: 0 }\n    }\n}",
-      "let result: Result<i32, String> = \"42\".parse().map_err(|e| e.to_string());",
-    ],
-    mysql: [
-      "SELECT id, name FROM users\nWHERE active = 1\nORDER BY name\nLIMIT 10;",
-      "CREATE TABLE posts (\n  id INT PRIMARY KEY,\n  title VARCHAR(200)\n);",
-      "SELECT author_id, COUNT(*)\nFROM posts\nGROUP BY author_id;",
-      "UPDATE users\nSET active = 0\nWHERE last_seen < NOW();",
-      "SELECT u.name, p.title\nFROM users u\nLEFT JOIN posts p ON p.user_id = u.id;",
-      "INSERT INTO tags (name)\nVALUES ('sql'), ('db');",
-      "START TRANSACTION;\nUPDATE accounts SET balance = balance - 10;\nCOMMIT;",
-      "SELECT name, price\nFROM products\nWHERE price BETWEEN 100 AND 500\nORDER BY price;",
-      "ALTER TABLE users\nADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP;",
-      "DELETE FROM sessions\nWHERE expires_at < NOW();",
-      "SELECT p.title, COUNT(c.id) AS comments\nFROM posts p\nLEFT JOIN comments c ON c.post_id = p.id\nGROUP BY p.id;",
-      "CREATE INDEX idx_users_email\nON users (email);",
-      "SELECT * FROM orders\nWHERE status = 'new'\nFOR UPDATE;",
-      "INSERT INTO logs (level, message)\nVALUES ('info', 'started'), ('warn', 'slow');",
-      "EXPLAIN SELECT id FROM users WHERE email = 'a@b.c';",
-    ],
-    postgres: [
-      "SELECT id, data->>'name' AS name\nFROM events\nWHERE data @> '{\"ok\": true}';",
-      "SELECT id, created_at\nFROM orders\nORDER BY created_at DESC\nLIMIT 20;",
-      "WITH recent AS (\n  SELECT * FROM logs\n  WHERE ts > now() - interval '1 day'\n)\nSELECT count(*) FROM recent;",
-      "INSERT INTO users (email)\nVALUES ('a@b.c')\nRETURNING id;",
-      "UPDATE orders\nSET status = 'paid'\nWHERE id = 42\nRETURNING id, status;",
-      "SELECT row_number() OVER (ORDER BY score DESC) AS rank,\n  name\nFROM players;",
-      "CREATE TABLE events (\n  id bigint GENERATED ALWAYS AS IDENTITY,\n  data jsonb NOT NULL\n);",
-      "SELECT name, tags\nFROM posts\nWHERE tags @> ARRAY['sql'];",
-      "CREATE INDEX idx_events_data\nON events USING gin (data);",
-      "UPDATE accounts\nSET balance = balance - 100\nWHERE id = 1\nRETURNING balance;",
-      "SELECT date_trunc('day', created_at) AS day,\n  count(*) AS total\nFROM orders\nGROUP BY day\nORDER BY day;",
-      "ALTER TABLE users\nADD COLUMN email text UNIQUE NOT NULL;",
-      "SELECT coalesce(nickname, name, 'guest') AS label\nFROM users;",
-      "CREATE EXTENSION IF NOT EXISTS pgcrypto;\nSELECT gen_random_uuid();",
-      "SELECT id\nFROM tasks\nORDER BY created_at DESC\nLIMIT 10 OFFSET 20;",
-    ],
-  },
+    for (const word of lexicon) {
+      const weight = commonWords.has(word) ? 4 : 1;
+      const sample = START + word + END;
+      for (let index = START.length; index < sample.length; index++) {
+        const next = sample[index];
+        for (let size = 1; size <= START.length; size++) {
+          const context = sample.slice(index - size, index);
+          if (!transitions.has(context)) transitions.set(context, new Map());
+          const counts = transitions.get(context);
+          counts.set(next, (counts.get(next) || 0) + weight);
+        }
+        if (anchors.has(next) && word.length >= 3) {
+          anchors.get(next).push({ prefix: word.slice(0, index - START.length + 1), weight });
+        }
+      }
+    }
 
-  /* ---------- Слова по темам (RU) ---------- */
-  ruWords: {
-    dev: [
-      'алгоритм', 'архитектура', 'асинхронность', 'байт', 'блок', 'буфер', 'валидация', 'вектор',
-      'ветвление', 'возврат', 'выражение', 'генератор', 'графический', 'декоратор', 'дерево',
-      'диаграмма', 'документация', 'домен', 'доступ', 'зависимость', 'заголовок', 'запись', 'запрос',
-      'защита', 'значение', 'идентификатор', 'изменение', 'индекс', 'инкапсуляция', 'интерфейс',
-      'интерпретатор', 'исключение', 'итератор', 'кеш', 'клавиша', 'класс', 'клиент', 'клонирование',
-      'кнопка', 'коммит', 'компилятор', 'константа', 'контейнер', 'контекст', 'конфигурация', 'кортеж',
-      'криптография', 'логирование', 'масштабирование', 'метод', 'миграция', 'модуль', 'мониторинг',
-      'наследование', 'настройка', 'объект', 'оператор', 'оптимизация', 'очередь', 'ошибка', 'пакет',
-      'параметр', 'пароль', 'патч', 'переменная', 'перечисление', 'полиморфизм', 'поток',
-      'производительность', 'протокол', 'процесс', 'рекурсия', 'репозиторий', 'рефакторинг', 'решение',
-      'сервер', 'сессия', 'сигнатура', 'синтаксис', 'скрипт', 'словарь', 'событие', 'сортировка',
-      'состояние', 'ссылка', 'стек', 'структура', 'схема', 'сценарий', 'таблица', 'тест', 'токен',
-      'транзакция', 'указатель', 'условие', 'флаг', 'функция', 'фреймворк', 'хранилище', 'цикл',
-      'шаблон', 'шифрование', 'шлюз', 'экземпляр', 'элемент', 'ядро', 'ячейка',
-      'абстрагирование', 'агрегация', 'адаптер', 'анимация', 'аутентификация', 'балансировка',
-      'библиотека', 'валидатор', 'вебхук', 'виртуализация', 'вложенность', 'возвращаемое', 'вызов',
-      'гистограмма', 'делегирование', 'десериализация', 'директива', 'диспетчер', 'документирование',
-      'замыкание', 'идентификация', 'избыточность', 'интеграция', 'интерполяция', 'итеративный',
-      'кодировка', 'компоновка', 'конвейер', 'конкурентность', 'консистентность', 'контракт',
-      'контроллер', 'конфигурирование', 'ленивый', 'локализация', 'маршрутизатор', 'мемоизация',
-      'метакласс', 'многопоточность', 'монолит', 'неизменяемый', 'нормализация', 'обёртка',
-      'обработчик', 'однопоточный', 'оптимизировать', 'оркестрация', 'отказоустойчивость', 'отладчик',
-      'перегрузка', 'переиспользование', 'персистентность', 'плейсхолдер', 'побочный', 'подзапрос',
-      'подключение', 'полиморфный', 'предикат', 'преобразование', 'приоритет', 'прокси', 'прототип',
-      'профилировщик', 'развёртывание', 'распределённый', 'расширение', 'реактивный', 'реализация',
-      'регрессия', 'рекурсивный', 'сериализация', 'синхронный', 'слайс', 'событийный', 'соединение',
-      'спецификация', 'стабильность', 'сущность', 'таймаут', 'тестирование', 'типизация',
-      'токенизация', 'трансляция', 'трассировка', 'уведомление', 'упорядоченный', 'утилита',
-      'фрагмент', 'функциональный', 'целостность', 'циклический', 'читаемость', 'шаблонизатор',
-      'эмулятор', 'эргономика',
-    ],
-    vibe: [
-      'промпт', 'агент', 'контекст', 'токен', 'модель', 'вайбкодинг', 'генерация', 'подсказка',
-      'правило', 'формат', 'пример', 'задача', 'план', 'шаг', 'правка', 'дифф', 'коммит', 'тест',
-      'ревью', 'риск', 'случай', 'версия', 'стиль', 'нейронка', 'чат', 'ответ', 'запрос', 'уточнение',
-      'ограничение', 'прототип', 'рефакторинг', 'отладка', 'скрипт', 'функция', 'логика', 'сборка',
-      'запуск', 'ошибка', 'решение', 'схема', 'описание', 'требование', 'проверка', 'повтор',
-      'инструмент', 'помощник', 'интерфейс', 'шаблон', 'команда', 'заметка', 'заготовка', 'набросок',
-      'итерация', 'откат', 'гипотеза', 'формулировка', 'скриншот', 'поведение', 'качество', 'подход',
-      'концепция', 'магия', 'поток', 'практика', 'опыт', 'идея', 'черновик', 'готовое',
-      'аккуратно', 'вариант', 'внедрение', 'генератор', 'диалог', 'дополнение', 'итерационный',
-      'конкретика', 'контекстный', 'критерий', 'лаконично', 'лимит', 'наводка', 'настройки',
-      'объяснение', 'паттерн', 'переформулировать', 'подсказать', 'пожелание', 'пошагово',
-      'предпочтение', 'приоритет', 'проверять', 'промптить', 'прототипный', 'разъяснение', 'результат',
-      'сгенерировать', 'согласовать', 'сократить', 'сообщение', 'спросить', 'сравнить', 'уточнить',
-      'шаблонный', 'эксперимент', 'концепт', 'обратная', 'откатить', 'повторить', 'полезный',
-      'понятный', 'сценарий', 'цепочка',
-    ],
-    talk: [
-      'привет', 'спасибо', 'пожалуйста', 'сегодня', 'завтра', 'вечер', 'утро', 'вчера', 'хорошо',
-      'отлично', 'конечно', 'наверное', 'немного', 'минуту', 'письмо', 'встреча', 'дорога', 'магазин',
-      'аптека', 'погода', 'дождь', 'ветер', 'кофе', 'чай', 'ужин', 'обед', 'завтрак', 'фильм', 'книга',
-      'город', 'улица', 'метро', 'автобус', 'билет', 'ключи', 'семья', 'мама', 'друг', 'работа',
-      'отдых', 'выходные', 'отпуск', 'лето', 'зима', 'весна', 'осень', 'вечером', 'утром', 'кухня',
-      'молоко', 'хлеб', 'пицца', 'куртка', 'лекарство', 'остановка', 'рецепт', 'адрес', 'понедельник',
-      'пятница', 'суббота', 'воскресенье', 'телефон', 'звонок', 'музыка', 'прогулка', 'извини',
-      'помощь', 'вопрос', 'ответ', 'соль', 'лимон', 'мост', 'пробка', 'центр', 'кресло', 'окно',
-      'дверь', 'вода', 'еда', 'счастливый', 'усталый', 'готовый', 'скоро', 'рано', 'поздно', 'снова',
-      'вместе',
-      'близко', 'большой', 'вкусно', 'внимание', 'врач', 'выходной', 'гость', 'готовить', 'долго',
-      'домой', 'заказ', 'занят', 'здорово', 'интересно', 'кафе', 'квартира', 'кино', 'красиво',
-      'легко', 'машина', 'медленно', 'музей', 'напиток', 'настроение', 'начало', 'неделя', 'обещание',
-      'овощи', 'одежда', 'папа', 'парк', 'подарок', 'поезд', 'покупка', 'посуда', 'праздник',
-      'продукты', 'просить', 'путь', 'разговор', 'ресторан', 'родные', 'рынок', 'сад', 'свет',
-      'сестра', 'скорее', 'слова', 'слушать', 'смешно', 'снег', 'собрание', 'солнце', 'спокойной',
-      'спорт', 'стакан', 'станция', 'стол', 'стул', 'считать', 'тепло', 'тетрадь', 'товарищ',
-      'трамвай', 'тревога', 'трудно', 'улыбка', 'устал', 'учебник', 'холодно', 'цветы', 'часы',
-      'человек', 'читать', 'чудесно', 'школа', 'шум', 'экран', 'этаж', 'юг', 'яблоко', 'язык',
-    ],
-    php: [
-      'сценарий', 'переменная', 'строка', 'массив', 'функция', 'класс', 'метод', 'объект', 'свойство',
-      'константа', 'интерфейс', 'трейт', 'наследование', 'автозагрузка', 'зависимость', 'пакет',
-      'версия', 'шаблон', 'сессия', 'заголовок', 'буфер', 'фильтр', 'валидация', 'исключение',
-      'запрос', 'соединение', 'выражение', 'оператор', 'скобка', 'кавычка', 'индекс', 'ключ',
-      'значение', 'аргумент', 'параметр', 'возврат', 'типизация', 'пространство', 'конструктор',
-      'подключение', 'обработчик', 'маршрут', 'замыкание', 'коллекция', 'форма', 'печенье', 'проверка',
-      'вывод', 'ввод', 'обработка', 'запись', 'чтение', 'конфигурация', 'абстрактный', 'статический',
-      'наследник', 'предок', 'ассоциативный', 'индексация', 'сортировка', 'фильтрация',
-      'преобразование', 'строгий', 'сравнение', 'объединение', 'автозагрузчик', 'зависимости',
-      'подготовленный',
-      'атрибут', 'буферизация', 'веб-сервер', 'виртуальный', 'гипертекст', 'движок', 'деструктор',
-      'динамический', 'документация', 'инкапсуляция', 'интерполяция', 'кодировка', 'конкатенация',
-      'контроллер', 'копирование', 'модификатор', 'модуль', 'область', 'операция', 'ответ', 'отладка',
-      'ошибка', 'полиморфизм', 'поток', 'приведение', 'разметка', 'расширение', 'рекурсия', 'скрипт',
-      'слайс', 'ссылка', 'сервер', 'сигнатура', 'синтаксис', 'скрытие', 'сообщение', 'схема',
-      'счётчик', 'уведомление', 'указатель', 'упаковка', 'формат', 'цепочка', 'цикл', 'шифрование',
-      'экземпляр', 'экранирование', 'элемент', 'язык',
-    ],
-    python: [
-      'список', 'кортеж', 'словарь', 'множество', 'строка', 'число', 'функция', 'класс', 'модуль',
-      'пакет', 'генератор', 'итератор', 'декоратор', 'исключение', 'контекст', 'отступ', 'срез',
-      'индекс', 'аргумент', 'параметр', 'значение', 'ключ', 'коллекция', 'включение', 'переменная',
-      'выражение', 'оператор', 'утверждение', 'докстрока', 'окружение', 'зависимость', 'версия',
-      'файл', 'поток', 'память', 'ссылка', 'объект', 'наследование', 'полиморфизм', 'тип', 'цикл',
-      'условие', 'вывод', 'ввод', 'отладка', 'тест', 'интерпретатор', 'консоль', 'форматирование',
-      'асинхронность', 'сопрограмма', 'константа', 'индексация', 'распаковка', 'фильтрация',
-      'сортировка', 'перебор', 'рекурсия', 'замыкание', 'конструктор', 'наследник', 'примесь',
-      'аннотация', 'подсказка', 'виртуальный', 'изменяемый', 'неизменяемый', 'вложенный',
-      'байткод', 'библиотека', 'булево', 'вложенность', 'возврат', 'диапазон', 'документация',
-      'запись', 'импорт', 'кавычка', 'кодировка', 'лямбда', 'обёртка', 'область', 'ошибка',
-      'перечисление', 'проверка', 'пространство', 'схема', 'счётчик', 'упаковка', 'чтение', 'шаблон',
-      'экземпляр', 'элемент', 'эталон', 'юнит', 'язык', 'переменные', 'функции', 'списки', 'словари',
-      'кортежи', 'строки', 'циклы', 'классы', 'модули', 'файлы', 'ошибки', 'тесты', 'пакеты',
-    ],
-    rust: [
-      'владение', 'заимствование', 'ссылка', 'время', 'жизнь', 'переменная', 'тип', 'структура',
-      'перечисление', 'трейт', 'реализация', 'макрос', 'модуль', 'пакет', 'сборщик', 'компилятор',
-      'поток', 'канал', 'указатель', 'куча', 'стек', 'срез', 'строка', 'итератор', 'замыкание',
-      'ошибка', 'вариант', 'сопоставление', 'атрибут', 'тест', 'утверждение', 'сборка', 'зависимость',
-      'изменяемость', 'область', 'видимость', 'память', 'гонка', 'безопасность', 'производительность',
-      'перемещение', 'копирование', 'неизменяемость', 'умный', 'вывод', 'форматирование', 'функция',
-      'сигнатура', 'обобщение', 'константа', 'статический', 'жизни', 'заимствовать', 'заимствованный',
-      'владелец', 'переместить', 'скопировать', 'безопасный', 'проверка', 'камилятор', 'оптимизация',
-      'нулевой',
-      'библиотека', 'выражение', 'документация', 'запись', 'значение', 'изменяемый', 'крейт',
-      'объявление', 'объект', 'оператор', 'скобка', 'слайс', 'цикл', 'чтение', 'экземпляр', 'элемент',
-      'язык', 'проверять', 'компилировать', 'оптимизировать', 'перемещать', 'копировать',
-      'форматировать', 'сравнивать', 'тестировать', 'собирать', 'запускать', 'читать', 'писать',
-      'объявлять', 'определять', 'реализовать', 'владеть', 'ссылаться', 'переменные', 'функции',
-      'структуры', 'перечисления', 'трейты', 'модули', 'тесты', 'пакеты',
-    ],
-    mysql: [
-      'таблица', 'строка', 'столбец', 'запись', 'индекс', 'ключ', 'первичный', 'внешний', 'ссылка',
-      'транзакция', 'блокировка', 'изоляция', 'откат', 'подтверждение', 'движок', 'запрос', 'выборка',
-      'группировка', 'сортировка', 'соединение', 'объединение', 'агрегат', 'функция', 'условие',
-      'шаблон', 'ограничение', 'таймаут', 'взаимоблокировка', 'дубликат', 'уникальность', 'значение',
-      'схема', 'база', 'данные', 'сервер', 'клиент', 'кеш', 'журнал', 'восстановление', 'резервная',
-      'копия', 'оптимизатор', 'план', 'префикс', 'составной', 'выражение', 'подзапрос', 'предел',
-      'вставка', 'обновление', 'удаление', 'изменение', 'кластерный', 'вторичный', 'покрывающий',
-      'селективность', 'кардинальность', 'блокировать', 'ожидание', 'очередь', 'повтор', 'чтение',
-      'согласованность',
-      'связь', 'экземпляр', 'индексирование', 'репликация', 'секционирование', 'сжатие', 'кодировка',
-      'сравнение', 'кластер', 'пул', 'соединять', 'обновлять', 'вставлять', 'удалять', 'сортировать',
-      'группировать', 'фильтровать', 'считать', 'выбирать', 'хранить', 'читать', 'писать', 'таблицы',
-      'столбцы', 'строки', 'индексы', 'ключи', 'запросы', 'транзакции', 'блокировки', 'соединения',
-      'группировки', 'выборки', 'вставки', 'обновления', 'удаления',
-    ],
-    postgres: [
-      'многоверсионность', 'транзакция', 'изоляция', 'последовательность', 'индекс', 'схема',
-      'расширение', 'триггер', 'функция', 'запрос', 'выборка', 'соединение', 'группировка', 'окно',
-      'ранжирование', 'словарь', 'поиск', 'документ', 'массив', 'тип', 'строка', 'столбец', 'таблица',
-      'база', 'данные', 'журнал', 'запись', 'чтение', 'блокировка', 'откат', 'подтверждение', 'снимок',
-      'версия', 'страница', 'буфер', 'кеш', 'план', 'оптимизатор', 'статистика', 'резервная', 'копия',
-      'сохранение', 'точка', 'уровень', 'сериализуемый', 'частичный', 'выражение', 'возврат',
-      'идентификатор', 'вакуум', 'устаревший', 'стемминг', 'полнотекстовый', 'пространство',
-      'временный', 'пояс', 'момент', 'интервал', 'двоичный', 'упорядоченный', 'расширяемый',
-      'автоочистка', 'агрегат', 'анализ', 'анализировать', 'диапазон', 'долговечность', 'карта',
-      'набор', 'очистка', 'пользователь', 'проверка', 'репликация', 'текст', 'хранилище', 'экземпляр',
-      'элемент', 'ядро', 'блокировать', 'возвращать', 'вычислять', 'группировать', 'индексировать',
-      'обновлять', 'откатывать', 'подтверждать', 'проверять', 'сжимать', 'сортировать', 'хранить',
-      'читать', 'вставлять', 'объединять', 'фильтровать', 'таблицы', 'столбцы', 'строки', 'индексы',
-      'ключи', 'запросы', 'транзакции', 'функции', 'триггеры', 'расширения', 'типы',
-    ],
-  },
+    const conventional = [...lexicon, ...Object.values(CONNECTORS[lang]).flat()];
+    const dictionary = new Set(lang === 'ru' ? conventional.map(word => word.replaceAll('ё', 'е')) : conventional);
+    return { dictionary, transitions, anchors };
+  }
 
-  /* ---------- Words by topic (EN) ---------- */
-  enWords: {
-    dev: [
-      'algorithm', 'architecture', 'backend', 'frontend', 'boolean', 'cache', 'callback', 'cluster',
-      'concurrency', 'config', 'constant', 'container', 'context', 'database', 'debugger',
-      'dependency', 'deploy', 'deployment', 'dictionary', 'documentation', 'domain', 'endpoint',
-      'enum', 'exception', 'expression', 'framework', 'garbage', 'generic', 'handler', 'hash', 'heap',
-      'identifier', 'immutable', 'inheritance', 'instance', 'interface', 'iteration', 'kernel',
-      'latency', 'library', 'logger', 'metadata', 'namespace', 'operator', 'optimize', 'parameter',
-      'parser', 'password', 'patch', 'pattern', 'payload', 'pipeline', 'pointer', 'polymorphism',
-      'profiler', 'protocol', 'recursion', 'refactor', 'regex', 'repository', 'runtime', 'schema',
-      'scope', 'script', 'signature', 'socket', 'statement', 'storage', 'synchronous', 'syntax',
-      'table', 'transaction', 'tuple', 'variable', 'vector', 'version', 'webhook', 'workflow',
-      'worker', 'trigger', 'observe', 'notify', 'publish', 'subscribe', 'serialize', 'validate',
-      'transform', 'compress', 'encrypt', 'decrypt', 'authenticate', 'authorize', 'redirect',
-      'paginate', 'migrate', 'rollback', 'snapshot', 'checkpoint', 'benchmark', 'throughput',
-      'idempotent', 'reversible', 'duplication', 'abstraction', 'composition',
-      'adapter', 'aggregate', 'allocation', 'annotation', 'assertion', 'authentication',
-      'authorization', 'balancing', 'benchmarking', 'binding', 'boilerplate', 'branching', 'caching',
-      'chaining', 'checksum', 'chunk', 'cleanup', 'codebase', 'collection', 'compilation',
-      'compression', 'concurrent', 'condition', 'configuration', 'connection', 'consistency',
-      'constraint', 'constructor', 'convention', 'conversion', 'correctness', 'coupling',
-      'credentials', 'cryptography', 'cursor', 'daemon', 'dashboard', 'deadlock', 'decoding',
-      'decoupling', 'default', 'definition', 'delegation', 'delivery', 'deprecation',
-      'deserialization', 'destruction', 'deterministic', 'diagnostics', 'directory', 'dispatcher',
-      'distribution', 'download', 'duplicate', 'duration', 'encoding', 'encryption', 'enumeration',
-      'environment', 'evaluation', 'execution', 'expand', 'extension', 'failure', 'fetching',
-      'filtering', 'floating', 'fork', 'formatting', 'functionality', 'generation', 'generics',
-      'graceful', 'graph', 'grouping', 'handling', 'hardware', 'header', 'hierarchy', 'highlighting',
-      'hosting', 'hydration', 'idempotency', 'implementation', 'immutability', 'increment', 'indexing',
-      'initialization', 'injection', 'inline', 'input', 'inspection', 'installation', 'instruction',
-      'integration', 'integrity', 'interpolation', 'interpretation', 'interrupt', 'interval',
-      'journal', 'keyword', 'launch', 'layout', 'leak', 'legacy', 'lifetime', 'limitation', 'linking',
-      'linting', 'listing', 'loading', 'localization', 'locking', 'logging', 'lookup', 'machine',
-      'maintenance', 'mapping', 'markup', 'marshalling', 'matching', 'matrix', 'mechanism', 'merging',
-      'metrics', 'mismatch', 'mocking', 'modification', 'modular', 'monitoring', 'mounting',
-      'multithreading', 'mutation', 'navigation', 'nesting', 'notation', 'notification', 'nullability',
-      'offline', 'online', 'operand', 'operation', 'optimization', 'orchestration', 'ordering',
-      'overflow', 'overhead', 'override', 'packet', 'pagination', 'parallelism', 'parsing',
-      'partition', 'passing', 'permission', 'persistence', 'placeholder', 'platform', 'polling',
-      'pooling', 'portability', 'predicate', 'prefetch', 'preprocessing', 'priority', 'probe',
-      'procedure', 'processing', 'profiling', 'program', 'promise', 'propagation', 'provider',
-      'provisioning', 'publishing', 'quota', 'ranking', 'reallocation', 'rebasing', 'receiving',
-      'recognition', 'recommendation', 'recovery', 'reflection', 'refresh', 'region', 'register',
-      'registration', 'regular', 'relation', 'release', 'reload', 'rendering', 'repetition',
-      'replacement', 'replication', 'representation', 'requirement', 'reservation', 'reset',
-      'resolution', 'resource', 'restart', 'restoration', 'restriction', 'retention', 'retrieval',
-      'reuse', 'reversal', 'revision', 'rotation', 'routing', 'safety', 'sample', 'sanitization',
-      'saturation', 'scaling', 'scanner', 'scheduling', 'searching', 'section', 'security',
-      'selection', 'semantics', 'sending', 'sequence', 'serialization', 'service', 'session',
-      'setting', 'sharding', 'sharing', 'shell', 'signal', 'solution', 'sorting', 'source',
-      'specification', 'split', 'staging', 'standard', 'statistics', 'status', 'strategy', 'streaming',
-      'structure', 'submission', 'subscription', 'substitution', 'summary', 'synchronization',
-      'system', 'tagging', 'target', 'temporary', 'testing', 'threading', 'threshold', 'throttling',
-      'timeout', 'timer', 'timestamp', 'tooling', 'tracing', 'tracking', 'transfer', 'transformation',
-      'transition', 'translation', 'transmission', 'transport', 'traversal', 'troubleshooting',
-      'tutorial', 'typing', 'unification', 'updating', 'upgrade', 'upload', 'usage', 'utility',
-      'verification', 'versioning', 'viewer', 'virtual', 'visibility', 'warning', 'watch', 'wrapper',
-      'writing',
-    ],
-    vibe: [
-      'prompt', 'agent', 'context', 'token', 'model', 'vibe', 'generation', 'hint', 'rule', 'format',
-      'example', 'task', 'plan', 'step', 'edit', 'diff', 'commit', 'test', 'review', 'risk', 'case',
-      'version', 'style', 'chat', 'answer', 'request', 'clarify', 'constraint', 'prototype',
-      'refactor', 'debug', 'script', 'function', 'logic', 'build', 'run', 'error', 'fix', 'spec',
-      'requirement', 'check', 'repeat', 'tool', 'assistant', 'interface', 'template', 'command',
-      'feedback', 'rollback', 'hallucination', 'screenshot', 'checklist', 'snippet', 'draft', 'idea',
-      'flow', 'wizard', 'magic', 'agentic', 'reasoning', 'output', 'input', 'tweak', 'rewrite',
-      'clarification', 'limitation', 'iteration', 'testcase', 'regression', 'small', 'clear', 'short',
-      'acceptance', 'accuracy', 'action', 'adapt', 'adjust', 'advice', 'agreement', 'alternative',
-      'ambiguity', 'approach', 'approval', 'artifact', 'assumption', 'attempt', 'automation',
-      'autonomy', 'baseline', 'batch', 'brainstorm', 'browse', 'budget', 'bugfix', 'bundle',
-      'capability', 'certainty', 'changelog', 'clarity', 'classification', 'codegen', 'comment',
-      'compare', 'completion', 'complexity', 'compose', 'concise', 'confidence', 'confirmation',
-      'conflict', 'consistency', 'contextual', 'continuation', 'conversation', 'correction',
-      'criteria', 'decision', 'definition', 'demonstration', 'describe', 'description', 'detail',
-      'detect', 'deviation', 'diagnose', 'directive', 'discussion', 'efficiency', 'effort', 'examples',
-      'execution', 'expectation', 'explicit', 'explanation', 'exploration', 'extraction', 'followup',
-      'formatting', 'fragment', 'framework', 'goal', 'guidance', 'guideline', 'hypothesis',
-      'implementation', 'improvement', 'instruction', 'intent', 'keyword', 'latency', 'manual',
-      'message', 'modification', 'notion', 'observation', 'option', 'outcome', 'outline', 'patch',
-      'pattern', 'permission', 'planning', 'precision', 'prediction', 'preference', 'priority',
-      'probability', 'procedure', 'process', 'produce', 'proposal', 'question', 'recommendation',
-      'refinement', 'rephrase', 'response', 'restriction', 'result', 'revision', 'sample', 'scenario',
-      'scope', 'sentence', 'sequence', 'simplify', 'solution', 'source', 'specification', 'strategy',
-      'structure', 'suggestion', 'summary', 'syntax', 'thinking', 'tolerance', 'tone', 'trace',
-      'transform', 'uncertainty', 'understanding', 'usage', 'validation', 'variant', 'verbosity',
-      'workflow', 'wrapper',
-    ],
-    talk: [
-      'hello', 'thanks', 'please', 'today', 'tomorrow', 'evening', 'morning', 'yesterday', 'fine',
-      'great', 'sure', 'maybe', 'little', 'minute', 'letter', 'meeting', 'road', 'shop', 'pharmacy',
-      'weather', 'rain', 'wind', 'coffee', 'tea', 'dinner', 'lunch', 'breakfast', 'movie', 'book',
-      'city', 'street', 'metro', 'bus', 'ticket', 'keys', 'family', 'mother', 'friend', 'work', 'rest',
-      'weekend', 'vacation', 'summer', 'winter', 'spring', 'autumn', 'kitchen', 'milk', 'bread',
-      'pizza', 'jacket', 'medicine', 'stop', 'recipe', 'address', 'monday', 'friday', 'saturday',
-      'sunday', 'phone', 'call', 'music', 'walk', 'sorry', 'help', 'question', 'answer', 'neighbor',
-      'window', 'table', 'chair', 'door', 'water', 'food', 'happy', 'tired', 'ready', 'soon', 'early',
-      'late', 'again', 'together', 'bridge', 'traffic', 'center', 'pillow', 'lemon', 'salt', 'sugar',
-      'garden', 'river', 'forest', 'mountain', 'beach',
-      'airport', 'animal', 'apartment', 'apple', 'arrive', 'bag', 'bakery', 'balcony', 'bank',
-      'basket', 'beautiful', 'bedroom', 'bench', 'bicycle', 'birthday', 'blanket', 'bookshop',
-      'bottle', 'brother', 'building', 'butter', 'cafe', 'cake', 'camera', 'candle', 'car', 'careful',
-      'carpet', 'carrot', 'cash', 'cheese', 'chicken', 'child', 'chocolate', 'cinema', 'clean',
-      'clever', 'clock', 'clothes', 'cloud', 'cold', 'cousin', 'cup', 'curtain', 'customer',
-      'daughter', 'doctor', 'driver', 'easy', 'egg', 'elevator', 'email', 'empty', 'everyone',
-      'father', 'favourite', 'festival', 'flower', 'forget', 'fruit', 'funny', 'gift', 'glass',
-      'grandmother', 'grape', 'guest', 'hair', 'hall', 'hat', 'head', 'healthy', 'heart', 'holiday',
-      'home', 'hospital', 'hotel', 'hour', 'house', 'hungry', 'husband', 'idea', 'jam', 'journey',
-      'juice', 'key', 'knife', 'lamp', 'laugh', 'library', 'light', 'magazine', 'map', 'market',
-      'meal', 'meat', 'message', 'mirror', 'money', 'month', 'museum', 'name', 'near', 'neck', 'need',
-      'neighbour', 'newspaper', 'night', 'noon', 'nose', 'notebook', 'ocean', 'office', 'oil', 'onion',
-      'orange', 'order', 'page', 'paint', 'paper', 'parent', 'park', 'party', 'passenger', 'pasta',
-      'patient', 'pay', 'peace', 'pen', 'pencil', 'people', 'pepper', 'perfect', 'photo', 'piano',
-      'picture', 'piece', 'place', 'plate', 'platform', 'pocket', 'poem', 'police', 'potato',
-      'present', 'pretty', 'price', 'problem', 'promise', 'quiet', 'radio', 'reason', 'receipt',
-      'recommend', 'red', 'remember', 'restaurant', 'rice', 'rich', 'ride', 'ring', 'room', 'round',
-      'sad', 'salad', 'same', 'sand', 'sandwich', 'sauce', 'school', 'season', 'seat', 'secret',
-      'sentence', 'shirt', 'shoe', 'short', 'show', 'sick', 'side', 'sign', 'silver', 'sister', 'sit',
-      'size', 'ski', 'sleep', 'slow', 'small', 'smile', 'smoke', 'snack', 'snow', 'soap', 'sock',
-      'sofa', 'soft', 'soup', 'south', 'space', 'speak', 'special', 'spend', 'spoon', 'sport',
-      'square', 'stairs', 'station', 'stay', 'still', 'stone', 'store', 'story', 'strong', 'student',
-      'study', 'style', 'suit', 'sun', 'supermarket', 'sweet', 'swim', 'talk', 'taxi', 'teacher',
-      'telephone', 'television', 'tell', 'temperature', 'terrible', 'theatre', 'thing', 'think',
-      'thirsty', 'time', 'tomato', 'tooth', 'town', 'train', 'travel', 'tree', 'trip', 'trouble',
-      'trousers', 'true', 'try', 'turn', 'umbrella', 'uncle', 'understand', 'university', 'until',
-      'usual', 'vegetable', 'vehicle', 'visit', 'voice', 'wait', 'wake', 'wall', 'wallet', 'want',
-      'warm', 'wash', 'watch', 'week', 'wife', 'wine', 'wish', 'woman', 'wonder', 'word', 'world',
-      'worry', 'write', 'wrong', 'year', 'yellow', 'young',
-    ],
-    php: [
-      'script', 'variable', 'string', 'array', 'function', 'class', 'method', 'object', 'property',
-      'constant', 'interface', 'trait', 'inheritance', 'autoload', 'dependency', 'package', 'version',
-      'template', 'session', 'header', 'buffer', 'filter', 'validation', 'exception', 'query',
-      'connection', 'expression', 'operator', 'bracket', 'quote', 'index', 'key', 'value', 'argument',
-      'parameter', 'return', 'typing', 'namespace', 'constructor', 'include', 'handler', 'route',
-      'closure', 'collection', 'form', 'cookie', 'check', 'output', 'input', 'processing', 'record',
-      'reading', 'configuration', 'request', 'response', 'database', 'password', 'hashing', 'compress',
-      'abstract', 'static', 'subclass', 'parent', 'associative', 'indexing', 'sorting', 'filtering',
-      'conversion', 'strict', 'comparison', 'prepared', 'statement',
-      'access', 'append', 'arrow', 'attribute', 'autoloader', 'backslash', 'bool', 'boolean', 'brace',
-      'caching', 'callback', 'casting', 'colon', 'comma', 'composer', 'concat', 'debug', 'declare',
-      'destructor', 'docblock', 'dollar', 'echo', 'encode', 'enum', 'escape', 'extends', 'float',
-      'foreach', 'generator', 'global', 'instance', 'integer', 'iterate', 'json', 'keyword', 'literal',
-      'match', 'migration', 'null', 'nullable', 'parse', 'phpinfo', 'print', 'private', 'protected',
-      'public', 'readonly', 'recursive', 'reference', 'require', 'sanitize', 'semicolon', 'setter',
-      'sprintf', 'unset', 'vendor', 'visibility', 'webroot', 'yield',
-    ],
-    python: [
-      'list', 'tuple', 'dictionary', 'set', 'string', 'number', 'function', 'class', 'module',
-      'package', 'generator', 'iterator', 'decorator', 'exception', 'context', 'indent', 'slice',
-      'index', 'argument', 'parameter', 'value', 'key', 'collection', 'comprehension', 'variable',
-      'expression', 'operator', 'assertion', 'docstring', 'environment', 'dependency', 'version',
-      'file', 'stream', 'memory', 'reference', 'object', 'inheritance', 'polymorphism', 'type', 'loop',
-      'condition', 'output', 'input', 'debugging', 'test', 'interpreter', 'console', 'formatting',
-      'async', 'coroutine', 'constant', 'indexing', 'unpacking', 'filtering', 'sorting', 'iteration',
-      'recursion', 'closure', 'constructor', 'subclass', 'dataclass', 'typing', 'lambda', 'virtualenv',
-      'annotation', 'mutable', 'immutable', 'nested', 'syntax',
-      'assert', 'assignment', 'attribute', 'await', 'boolean', 'bytecode', 'callable', 'comparison',
-      'debug', 'default', 'dunder', 'elif', 'else', 'enumerate', 'filter', 'float', 'format', 'global',
-      'import', 'indentation', 'instance', 'integer', 'interpret', 'iterable', 'keyword', 'len',
-      'mapping', 'method', 'namespace', 'none', 'parser', 'partial', 'pass', 'path', 'pip', 'print',
-      'property', 'raise', 'range', 'return', 'sorted', 'staticmethod', 'unpack', 'wheel', 'while',
-      'with', 'yield', 'dict',
-    ],
-    rust: [
-      'ownership', 'borrow', 'reference', 'lifetime', 'variable', 'type', 'struct', 'enum', 'trait',
-      'implementation', 'macro', 'module', 'package', 'cargo', 'compiler', 'thread', 'channel',
-      'pointer', 'heap', 'stack', 'slice', 'string', 'iterator', 'closure', 'error', 'variant',
-      'pattern', 'attribute', 'test', 'assertion', 'build', 'dependency', 'mutability', 'scope',
-      'visibility', 'memory', 'race', 'safety', 'performance', 'move', 'copy', 'immutability', 'smart',
-      'formatting', 'signature', 'generic', 'constant', 'static', 'match', 'shadowing', 'derive',
-      'crate', 'result', 'option', 'panic', 'unwrap', 'unsafe', 'destructuring', 'borrowing',
-      'compile', 'borrower', 'owner',
-      'alias', 'arc', 'assert', 'bench', 'box', 'cell', 'const', 'destructure', 'drop', 'extern',
-      'format', 'function', 'guard', 'impl', 'immutable', 'method', 'mut', 'mutable', 'println',
-      'tuple', 'vector', 'where',
-    ],
-    mysql: [
-      'table', 'row', 'column', 'record', 'index', 'key', 'primary', 'foreign', 'reference',
-      'transaction', 'lock', 'isolation', 'rollback', 'commit', 'engine', 'query', 'select',
-      'grouping', 'sorting', 'join', 'union', 'aggregate', 'function', 'condition', 'pattern',
-      'constraint', 'timeout', 'deadlock', 'duplicate', 'uniqueness', 'value', 'schema', 'database',
-      'data', 'server', 'client', 'cache', 'log', 'recovery', 'backup', 'copy', 'optimizer', 'plan',
-      'prefix', 'composite', 'expression', 'subquery', 'limit', 'insert', 'update', 'delete', 'change',
-      'storage', 'innodb', 'charset', 'collation', 'autoincrement', 'dump', 'restore', 'clustered',
-      'secondary', 'covering', 'selectivity', 'cardinality', 'wait', 'queue', 'repeat', 'reading',
-      'writing', 'consistency',
-      'alter', 'analyze', 'autocommit', 'bigint', 'buffer', 'connection', 'datetime', 'decimal',
-      'default', 'describe', 'explain', 'fulltext', 'group', 'having', 'int', 'left', 'myisam',
-      'offset', 'order', 'partition', 'redo', 'session', 'show', 'sort', 'sql', 'statement', 'trigger',
-      'unique', 'varchar', 'where', 'values',
-    ],
-    postgres: [
-      'mvcc', 'transaction', 'isolation', 'sequence', 'index', 'schema', 'extension', 'trigger',
-      'function', 'query', 'select', 'join', 'grouping', 'window', 'ranking', 'dictionary', 'search',
-      'document', 'array', 'type', 'row', 'column', 'table', 'database', 'data', 'log', 'record',
-      'reading', 'lock', 'rollback', 'commit', 'snapshot', 'version', 'page', 'buffer', 'cache',
-      'plan', 'optimizer', 'statistics', 'backup', 'copy', 'savepoint', 'point', 'level',
-      'serializable', 'partial', 'expression', 'returning', 'identifier', 'vacuum', 'analyze', 'jsonb',
-      'brin', 'gin', 'btree', 'wal', 'durable', 'tuple', 'visibility', 'concurrency', 'stemming',
-      'interval', 'binary', 'namespace', 'temporary', 'zone',
-      'autovacuum', 'checkpoint', 'cluster', 'constraint', 'cte', 'foreign', 'gist', 'json',
-      'reference', 'shared', 'sql', 'statement', 'storage', 'timeout', 'timestamptz', 'uuid', 'value',
-      'write', 'where',
-    ],
-  },
-};
+  function weightedPick(items, rng) {
+    if (items.length < 2) return items[0];
+    let left = rng() * items.reduce((sum, item) => sum + item.weight, 0);
+    for (const item of items) {
+      left -= item.weight;
+      if (left < 0) return item;
+    }
+    return items[items.length - 1];
+  }
+
+  function randomItem(items, rng) {
+    return items[Math.floor(rng() * items.length)];
+  }
+
+  function growWord(model, rng, prefix, minimum, maximum) {
+    let word = prefix;
+    let context = (START + word).slice(-START.length);
+
+    while (word.length <= maximum) {
+      const choices = [];
+      for (let size = START.length; size >= 1; size--) {
+        if (size === 1 && word.length === 1 && choices.length) continue;
+        const counts = model.transitions.get(context.slice(-size));
+        if (!counts) continue;
+        const options = [];
+        for (const [char, weight] of counts) {
+          if (char === END ? word.length >= minimum && size > 1 : word.length < maximum) {
+            options.push({ char, weight });
+          }
+        }
+        if (options.length) choices.push({ options, weight: size === 3 ? 26 : size === 2 ? 8 : 1 });
+      }
+      const available = weightedPick(choices, rng);
+      if (!available) return '';
+      const { char } = weightedPick(available.options, rng);
+      if (char === END) return word;
+      word += char;
+      context = (context + char).slice(-START.length);
+    }
+    return '';
+  }
+
+  function createWords(model, lang, rng) {
+    const used = new Set();
+    const alphabet = ALPHABETS[lang];
+    const plausible = lang === 'ru'
+      ? word => /[аеёиоуыэюя]/.test(word) && !/^[ъыь]|ъ(?![еёюя])|[ъь]{2}|(.)\1\1/.test(word)
+      : word => /[aeiouy]/.test(word) && !/q(?!u)|([a-z])\1\1/.test(word);
+    const isNovel = word => !used.has(word) && !model.dictionary.has(lang === 'ru' ? word.replaceAll('ё', 'е') : word);
+
+    function makeWord(focus = '', short = false) {
+      const letter = focus.toLowerCase();
+      const uppercase = focus !== letter;
+      const anchors = model.anchors.get(letter) || [];
+      // Start from an observed spelling around a rare letter, then grow a new ending.
+      const prefixes = uppercase && anchors.some(item => item.prefix === letter) ? [{ prefix: letter, weight: 1 }] : anchors;
+      for (let attempt = 0; attempt < 48; attempt++) {
+        const desired = short ? randomItem([2, 3, 3, 4, 5], rng) : randomItem(LENGTHS, rng);
+        const prefix = weightedPick(prefixes, rng)?.prefix || '';
+        if (prefix.length > 8) continue;
+        const minimum = Math.max(2, desired - 1, prefix.length);
+        const maximum = Math.max(desired + 1, prefix.length + 2);
+        const word = growWord(model, rng, prefix, minimum, maximum);
+        if (!word || !plausible(word) || !isNovel(word)) continue;
+        if (focus && (uppercase ? !word.startsWith(letter) : !word.includes(letter))) continue;
+        return word;
+      }
+      return '';
+    }
+
+    return function next(focus = '', short = false) {
+      const word = makeWord(focus, short) || (focus ? makeWord('', short) : '');
+      if (word) {
+        used.add(word);
+        return word;
+      }
+      // Keep generation finite even with a constant injected RNG.
+      for (const first of alphabet) {
+        for (const last of alphabet) {
+          const fallback = first + (lang === 'ru' ? 'але' : 'ala') + last;
+          if (plausible(fallback) && isNovel(fallback)) {
+            used.add(fallback);
+            return fallback;
+          }
+        }
+      }
+      return lang === 'ru' ? 'алерева' : 'alerave';
+    };
+  }
+
+  function readFocus(lang, focus, capitals, punctuation) {
+    const alphabet = ALPHABETS[lang];
+    const validSymbols = ' ' + (punctuation ? STOPS + CLAUSE_MARKS + '-' + (lang === 'en' ? "'" : '') : '');
+    const weights = new Map();
+    const entries = Array.isArray(focus)
+      ? focus.map(item => Array.isArray(item) ? item : [item?.char ?? item, item?.count ?? 1])
+      : focus && typeof focus.entries === 'function' ? focus.entries() : Object.entries(focus || {});
+    for (const [key, raw] of entries) {
+      const count = Number(raw);
+      if (typeof key !== 'string' || key.length !== 1 || !Number.isFinite(count) || count <= 0) continue;
+      const char = capitals ? key : key.toLowerCase();
+      if (alphabet.includes(char.toLowerCase()) || validSymbols.includes(char)) {
+        weights.set(char, (weights.get(char) || 0) + count);
+      }
+    }
+    return Array.from(weights, ([char, weight]) => ({ char, weight })).sort((a, b) => b.weight - a.weight);
+  }
+
+  function shuffle(items, rng) {
+    for (let index = items.length - 1; index > 0; index--) {
+      const other = Math.floor(rng() * (index + 1));
+      [items[index], items[other]] = [items[other], items[index]];
+    }
+    return items;
+  }
+
+  function pickFocus(items, slots, rng) {
+    const picks = items.slice(0, slots).map(item => item.char);
+    while (picks.length < slots && items.length) picks.push(weightedPick(items, rng).char);
+    return shuffle(picks, rng);
+  }
+
+  function coverAlphabet(words, alphabet, next, rng, connectors) {
+    const counts = new Map(Array.from(alphabet, char => [char, 0]));
+    const count = (word, increment) => {
+      for (const char of new Set(word)) counts.set(char, counts.get(char) + increment);
+    };
+    words.forEach(word => count(word, 1));
+    const positions = shuffle(words.map((_, index) => index).filter(index => !connectors.has(index)), rng);
+    for (const char of alphabet) {
+      if (counts.get(char)) continue;
+      const index = positions.find(position => Array.from(words[position]).every(letter => counts.get(letter) > 1));
+      if (index === undefined) break;
+      const replacement = next(char);
+      if (!replacement.includes(char)) continue;
+      count(words[index], -1);
+      words[index] = replacement;
+      count(replacement, 1);
+    }
+  }
+
+  function sentenceStops(count, isDrill, rng) {
+    const stops = [];
+    const minimum = isDrill ? 4 : 6;
+    let sentenceEnd = minimum + Math.floor(rng() * 4);
+    while (sentenceEnd < count - 2) {
+      stops.push(sentenceEnd - 1);
+      sentenceEnd += minimum + Math.floor(rng() * 5);
+    }
+    stops.push(count - 1);
+    return stops;
+  }
+
+  function planConnectors(lang, targets, stops, rng) {
+    const connectors = new Map();
+    const commaPositions = new Map();
+    const used = new Set();
+    const groups = CONNECTORS[lang];
+    const budget = Math.floor(targets.length / (targets.some(Boolean) ? 10 : 7));
+    let start = 0;
+
+    for (const end of stops) {
+      if (connectors.size >= budget) break;
+      if (end - start >= 4) {
+        const middle = start + 2 + Math.floor(rng() * (end - start - 3));
+        const candidates = shuffle([
+          { position: start, comma: middle, type: 'opening' },
+          { position: middle, comma: middle - 1, type: 'hinge' },
+          { position: end - 1, type: 'inside' },
+        ], rng);
+        for (const { position, comma, type } of candidates) {
+          if (targets[position]) continue;
+          const choices = groups[type].filter(word => !used.has(word));
+          if (!choices.length) continue;
+          const connector = randomItem(choices, rng);
+          connectors.set(position, connector);
+          if (comma !== undefined) commaPositions.set(end, comma);
+          used.add(connector);
+          break;
+        }
+      }
+      start = end + 1;
+    }
+    return { connectors, commaPositions };
+  }
+
+  function formatPassage(words, targets, stopTargets, clauseTargets, stops, commaPositions, capitals, punctuation, rng) {
+    const stopDrill = pickFocus(stopTargets, stops.length, rng);
+    const clauseSlots = [];
+    let start = 0;
+    for (const stop of stops) {
+      if (stop - start > 2) {
+        const options = Math.max(1, stop - start - 2);
+        const index = commaPositions.get(stop) ?? (start + 1 + Math.floor(rng() * options));
+        clauseSlots.push(index);
+        if (clauseTargets.length && stop - start > 4) {
+          clauseSlots.push(index === start + 1 ? stop - 1 : start + 1);
+        }
+      }
+      start = stop + 1;
+    }
+
+    const clauseDrill = pickFocus(clauseTargets, clauseSlots.length, rng);
+    const naturalCommas = new Set(commaPositions.values());
+    const clauseIndices = new Map(clauseSlots.map((index, position) => [index, clauseDrill[position] || (naturalCommas.has(index) ? ',' : '')]));
+    const stopIndices = new Map(stops.map((index, position) => [index, stopDrill[position]]));
+    return words.map((word, index) => {
+      if (capitals && (index === 0 || stopIndices.has(index - 1) || (targets[index] && targets[index] !== targets[index].toLowerCase()))) {
+        word = word[0].toUpperCase() + word.slice(1);
+      }
+      if (!punctuation) return word;
+      if (stopIndices.has(index)) {
+        return word + (stopIndices.get(index) || randomItem(['.', '.', '.', '.', '?', '!'], rng));
+      }
+      if (clauseIndices.has(index) && (clauseIndices.get(index) || rng() < 0.78)) {
+        return word + (clauseIndices.get(index) || randomItem([',', ',', ',', ',', ',', ':', ';'], rng));
+      }
+      return word;
+    }).join(' ');
+  }
+
+  function generateText(lang, { wordCount = 24, focus = [], rng = Math.random, capitals = true, punctuation = true } = {}) {
+    lang = lang === 'en' ? 'en' : 'ru';
+    const count = Math.min(200, Math.max(1, Math.floor(Number(wordCount)) || 24));
+    const alphabet = ALPHABETS[lang];
+    if (!models.has(lang)) models.set(lang, buildModel(lang));
+    const next = createWords(models.get(lang), lang, rng);
+    const marks = readFocus(lang, focus, capitals, punctuation);
+    const letters = marks.filter(item => alphabet.includes(item.char.toLowerCase()));
+    const joins = marks.filter(item => item.char === '-' || item.char === "'");
+    const short = marks.some(item => item.char === ' ');
+    const targets = pickFocus(letters, Math.ceil(count * 0.62), rng);
+    while (targets.length < count) targets.push('');
+    shuffle(targets, rng);
+    const stopTargets = marks.filter(item => STOPS.includes(item.char));
+    const clauseTargets = marks.filter(item => CLAUSE_MARKS.includes(item.char));
+    const stops = sentenceStops(count, stopTargets.length > 0, rng);
+    const { connectors, commaPositions } = planConnectors(lang, targets, stops, rng);
+    const words = targets.map((char, index) => connectors.get(index) ?? next(char, short));
+    if (!marks.length && count >= 16) coverAlphabet(words, alphabet, next, rng, connectors);
+
+    if (punctuation && (joins.length || (count > 7 && rng() < 0.2))) {
+      const positions = shuffle(words.map((_, index) => index).filter(index => !connectors.has(index)), rng);
+      const joinTargets = joins.length ? pickFocus(joins, Math.min(positions.length, Math.ceil(count / 5)), rng) : ['-'];
+      joinTargets.forEach((char, index) => {
+        const position = positions[index];
+        words[position] += char + next('', true);
+      });
+    }
+    return formatPassage(words, targets, stopTargets, clauseTargets, stops, commaPositions, capitals, punctuation, rng);
+  }
+
+  window.THINKTYPE_CONTENT = { generateText };
+})();

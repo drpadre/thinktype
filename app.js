@@ -1,4 +1,4 @@
-/* ===== ThinkType — тренажёр слепой печати для программистов ===== */
+/* ===== ThinkType — тренажёр слепой печати ===== */
 'use strict';
 
 /* ---------- Раскладки: физический код клавиши -> [без Shift, с Shift] ---------- */
@@ -365,7 +365,7 @@ const KEYBOARD_LAYOUTS = {
   },
   compact: {
     name: 'Механика 60%',
-    note: 'Компактная механика 60%: без F-ряда, цифрового блока, блока навигации и стрелок — только основной блок. Верхняя левая клавиша совмещает Esc и «ё»/`; клавиша определяется по физической позиции.',
+    note: 'Компактная механика 60% без F-ряда, цифрового блока и стрелок. Вместо «ё» можно нажать «е».',
     rows: COMPACT_ROWS,
   },
 };
@@ -375,236 +375,49 @@ const ARROW_CLUSTERS = {
   mac: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'],
 };
 
-/* ---------- Учебные тексты ---------- */
 
-const RU_WORDS = [
-  'программа', 'функция', 'переменная', 'массив', 'объект', 'строка', 'число', 'класс', 'метод',
-  'свойство', 'событие', 'сервер', 'клиент', 'запрос', 'ответ', 'данные', 'память', 'поток', 'ветка',
-  'коммит', 'шаблон', 'модуль', 'пакет', 'проект', 'отладка', 'тест', 'код', 'алгоритм', 'интерфейс',
-  'консоль', 'терминал', 'клавиатура', 'ошибка', 'решение', 'задача', 'система', 'файл', 'папка',
-  'сеть', 'база', 'таблица', 'запись', 'поле', 'ключ', 'значение', 'список', 'очередь', 'стек',
-  'график', 'окно', 'кнопка', 'меню', 'форма', 'стиль', 'цвет', 'шрифт', 'экран', 'ввод', 'вывод',
-  'печать', 'регистр', 'пробел', 'синтаксис', 'логика', 'процесс', 'перевод', 'оператор', 'условие',
-  'цикл', 'выход', 'вход', 'поиск', 'сортировка', 'проверка', 'настройка', 'запуск', 'сборка',
-  'исправление', 'результат', 'пример', 'задание', 'урок', 'палец', 'рука', 'символ', 'цифра',
-  'буква', 'слово', 'текст', 'скорость', 'точность', 'ошибка', 'решение', 'проект', 'команда',
-  'библиотека', 'фреймворк', 'компилятор', 'интерпретатор', 'переменная', 'константа', 'аргумент',
-  'параметр', 'рекурсия', 'итерация', 'коллекция', 'словарь', 'кортеж', 'множество', 'указатель',
-  'ссылка', 'структура', 'наследование', 'полиморфизм', 'инкапсуляция', 'абстракция',
-];
-
-// Дополнительные слова для проработки ошибок: покрывают все буквы, включая редкие (щ, ъ, ё, э, ю, я)
-const RU_DRILL_WORDS = [
-  'щит', 'щелчок', 'защита', 'площадь', 'ищет', 'помощь', 'вещь', 'мощность', 'сообщение',
-  'защищённый', 'ящик', 'товарищ', 'пищит', 'щупать', 'помещение', 'щавель', 'щёлкать',
-  'объём', 'подъём', 'съезд', 'разъяснить', 'объявить', 'предъявить', 'подъезд', 'съёмка',
-  'объединение', 'субъект', 'объект', 'инъекция', 'конъюнкция', 'необъяснимый', 'съесть',
-  'ещё', 'тёплый', 'жёлтый', 'зелёный', 'надёжный', 'вёрстка', 'шлёт', 'ждёт', 'берёт',
-  'найдёт', 'поймёт', 'ёмкость', 'ёлка', 'лёгкий', 'тёмный', 'свёртка', 'чётный', 'учёт',
-  'отчёт', 'зачёт', 'расчёт', 'счёт', 'шёпот', 'щёлка', 'мёд', 'всё', 'её', 'своё', 'моё',
-  'экран', 'элемент', 'электрон', 'этап', 'эскиз', 'эффект', 'экземпляр', 'эхо', 'энергия',
-  'юзер', 'юнит', 'юникод', 'компьютер', 'меню', 'ключ', 'люди', 'любой', 'бюджет', 'плюс',
-  'язык', 'ядро', 'ярлык', 'ячейка', 'ясно', 'прямой', 'ряд', 'снять', 'пять', 'десять',
-  'функция', 'файл', 'форма', 'факт', 'фильтр', 'флаг', 'фокус', 'формат', 'шрифт', 'цифра',
-  'фронт', 'форум', 'кофе', 'физика', 'хранилище', 'хеш', 'хвост', 'хитрый', 'архив', 'штрих',
-  'цикл', 'цена', 'центр', 'цель', 'конец', 'танец', 'операция', 'станция', 'специальный',
-  'число', 'час', 'чтение', 'точка', 'участок', 'печать', 'значит', 'чемодан',
-  'шаг', 'шум', 'шлюз', 'шкала', 'шина', 'штамп', 'машина', 'больше', 'шпаргалка',
-  'жизнь', 'ждать', 'железо', 'журнал', 'жёсткий', 'режим', 'можно', 'нужно', 'держать',
-  'йод', 'свой', 'индекс', 'май', 'край', 'случай', 'настройка', 'действующий', 'работающий',
-  'мышь', 'мысль', 'данные', 'вызов', 'серверы', 'файлы', 'путь', 'память', 'сеть', 'роль',
-  'пароль', 'ноль', 'сколько', 'только', 'нельзя', 'степь', 'мыслить', 'выборка',
-];
-
-// Дополнительные английские слова для проработки редких букв (q, j, z, x, v, w, k, y)
-const EN_DRILL_WORDS = [
-  'quick', 'quote', 'queue', 'query', 'equal', 'unique', 'sequence', 'require',
-  'jump', 'project', 'reject', 'adjust', 'major', 'json', 'join', 'object',
-  'zip', 'zoom', 'lazy', 'gzip', 'hazard', 'customize', 'lizard', 'amazing',
-  'zero', 'zone', 'freeze', 'frozen', 'puzzle', 'quiz', 'fuzzy', 'dozen',
-  'jazz', 'jeans', 'jungle', 'jacket', 'enjoy', 'inject', 'jigsaw', 'major',
-  'quick', 'quote', 'quota', 'liquid', 'square', 'squad', 'query', 'equal',
-  'syntax', 'axis', 'fix', 'flex', 'hex', 'max', 'mix', 'next', 'text', 'xor',
-  'view', 'value', 'verify', 'vector', 'version', 'virtual', 'verbose', 'vite',
-  'wrap', 'widget', 'window', 'worker', 'weight', 'width', 'swap', 'switch', 'webpack',
-  'yaml', 'yield', 'type', 'copy', 'apply', 'proxy', 'async', 'binary', 'key', 'byte',
-];
-
-const EN_WORDS = [
-  'function', 'variable', 'const', 'array', 'object', 'string', 'number', 'boolean', 'class',
-  'method', 'return', 'import', 'export', 'async', 'await', 'promise', 'callback', 'event',
-  'listener', 'render', 'component', 'state', 'props', 'server', 'client', 'request', 'response',
-  'header', 'cookie', 'buffer', 'stream', 'socket', 'thread', 'process', 'memory', 'pointer',
-  'struct', 'enum', 'template', 'vector', 'matrix', 'index', 'queue', 'stack', 'heap', 'cache',
-  'token', 'parser', 'compiler', 'runtime', 'debug', 'error', 'exception', 'logger', 'config',
-  'router', 'database', 'query', 'schema', 'migration', 'commit', 'branch', 'merge', 'rebase',
-  'docker', 'deploy', 'container', 'network', 'protocol', 'package', 'module', 'static', 'public',
-  'private', 'interface', 'generic', 'iterator', 'generator', 'closure', 'scope', 'immutable',
-  'recursive', 'algorithm', 'complexity', 'optimize', 'refactor', 'format', 'console', 'terminal',
-  'keyboard', 'shortcut', 'debugger', 'profiler', 'benchmark', 'snapshot', 'checkpoint', 'pipeline',
-  'worker', 'thread', 'storage', 'session', 'gateway', 'service', 'handler', 'trigger', 'webhook',
-  'payload', 'serialize', 'validate', 'transform', 'publish', 'subscribe', 'observe', 'notify',
-];
-
-const RU_SENTENCES = [
-  'Программа состоит из функций и данных.',
-  'Если возникла ошибка, проверь условие и вывод.',
-  'Цикл повторяет действие, пока условие верно.',
-  'Массив хранит элементы одного типа.',
-  'Функция возвращает результат после вычисления.',
-  'Класс описывает свойства и методы объекта.',
-  'Запрос уходит на сервер, ответ возвращается клиенту.',
-  'Коммит сохраняет изменения в ветке проекта.',
-  'Тест проверяет поведение программы.',
-  'Отладка помогает найти причину ошибки.',
-  'Не забывай сохранять файл перед запуском.',
-  'Сначала подумай, потом пиши код.',
-  'Короткие имена переменных легче читать.',
-  'Сложную задачу раздели на простые шаги.',
-  'Проверь ввод, прежде чем считать результат.',
-  'Хороший код легко читать и менять.',
-  'Что делает эта функция?',
-  'Почему программа выдала ошибку?',
-  'Где лежит файл настроек?',
-  'Не забудь проверить результат!',
-];
-
-// Короткие фразы для проработки ошибок — с редкими буквами и знаками препинания
-const RU_DRILL_PHRASES = [
-  'Защита данных - важный этап.',
-  'Проверь объём и учёт памяти.',
-  'Объявление модуля откроет доступ.',
-  'Разъясни причину ошибки.',
-  'Щёлкни по кнопке и проверь отчёт.',
-  'Жёсткий диск хранит данные.',
-  'Ёмкость буфера ограничена.',
-  'Вёрстка и шрифты настроены.',
-  'Экран показывает результат.',
-  'Компьютер считает быстро.',
-  'Функция возвращает значение.',
-  'Что? Да! Код: 42.',
-  'Файл: путь/к/файлу.',
-  'Мышь, клавиатура, экран.',
-  'Тест: ок. Итог: 10 из 10.',
-  'Пять ячеек, десять цифр.',
-  'Съёмка и монтаж готовы.',
-  'Почему это работает?',
-  'Найди ошибку в строке!',
-  'Сколько стоит решение?',
-];
-
-const EN_CODE_SNIPPETS = [
-  'function sum(a, b) {\n  return a + b;\n}',
-  'const items = [1, 2, 3];\nitems.forEach((item) => {\n  console.log(item);\n});',
-  'if (count > 0) {\n  result = count * 2;\n} else {\n  result = 0;\n}',
-  'def greet(name):\n    print(f"Hello, {name}!")',
-  'for (let i = 0; i < 10; i++) {\n  total += i;\n}',
-  'class Node {\n  constructor(value) {\n    this.value = value;\n  }\n}',
-  'int main() {\n    std::cout << "Hi" << std::endl;\n    return 0;\n}',
-  'data = {"name": "Ada", "age": 36}\nfor key, value in data.items():\n    print(key, value)',
-  'type User = {\n  id: number;\n  name: string;\n};',
-  'SELECT id, name FROM users\nWHERE active = true\nORDER BY name;',
-  'try {\n  await save(data);\n} catch (err) {\n  console.error(err);\n}',
-  'const total = items\n  .filter((x) => x > 0)\n  .reduce((a, b) => a + b, 0);',
-  'interface Point {\n  x: number;\n  y: number;\n}',
-  'git commit -m "Fix parser bug"\ngit push origin feature',
-  'func main() {\n    fmt.Println("Hello, Go!")\n}',
-  'function debounce(fn, ms) {\n  let id;\n  return (...args) => {\n    clearTimeout(id);\n    id = setTimeout(() => fn(...args), ms);\n  };\n}',
-  'const [first, ...rest] = items;\nconsole.log(first, rest.length);',
-  'for (const [key, value] of Object.entries(obj)) {\n  console.log(key, value);\n}',
-  'async function load(url) {\n  const res = await fetch(url);\n  return res.json();\n}',
-  'export function clamp(n, min, max) {\n  return Math.min(Math.max(n, min), max);\n}',
-  'const grouped = items.reduce((acc, item) => {\n  (acc[item.type] ||= []).push(item);\n  return acc;\n}, {});',
-  'switch (status) {\n  case \'ok\':\n    return true;\n  default:\n    return false;\n}',
-  'const user = { id: 1, name: \'Ada\', roles: [\'admin\'] };\nconst { name, roles } = user;',
-  'class Stack {\n  #items = [];\n  push(x) { this.#items.push(x); }\n  pop() { return this.#items.pop(); }\n}',
-  'const unique = [...new Set(list)];\nconst sorted = unique.sort((a, b) => a - b);',
-  'import { readFile } from \'node:fs/promises\';\nconst text = await readFile(\'data.txt\', \'utf8\');',
-  'const ok = items.every((x) => x > 0);\nconst bad = items.some((x) => x < 0);',
-];
-
-// Короткие фразы кода для проработки ошибок (символы и сочетания)
-const EN_DRILL_PHRASES = [
-  'let x = 0;',
-  'if (a && b) {',
-  'return items[0];',
-  'const map = {};',
-  'value: "text",',
-  'x += 1;',
-  'a ? b : c',
-  'path/to/file.txt',
-  'a != b',
-  'count <= 10',
-  'key => value',
-  'arr[i] = x;',
-  '// comment',
-  '/* block */',
-  'name: "test"',
-  'for (;;) {',
-  'if (!ok) {',
-  'x && y',
-  'items.push(x);',
-  'obj?.key',
-];
-
-const EN_SYMBOLS = [
-  '()', '{}', '[]', '<>', '=>', '->', '===', '!==', '<=', '>=', '&&', '||', '::', '++', '--',
-  '+=', '-=', '*=', '/=', '!=', '==', '${}', '() =>', 'a[i]', 'x = y;', 'if (x) {', 'return 0;',
-  '// comment', '/* code */', 'name: "test",', 'path/to/file', 'key: value', 'a + b', 'x * y',
-  '0xFF', '100%', 'a != b', '`key`', 'cond ? a : b', 'for (;;) {', 'if (!ok) {', 'x && y',
-];
-
-const RU_SYMBOLS = [
-  '()', '.,', '?!', '::', ';;', '""', '_-', '+=', '1 + 2 = 3', 'х = 5;', 'а, б, в, г.',
-  'Что? Да!', 'Код: 42.', '(а + б)', 'Итог: 10;', 'Верно?', 'Да!', '"строка"', 'а, б, в.',
-  '10 - 3 = 7', 'х += 1;', 'Тест: ок.', 'Привет!', 'Это код?', '(1 + 2) * 3',
-];
-
-const MODE_TITLES = {
-  ru: {
-    words: 'Русские слова',
-    text: 'Текст о программировании',
-    symbols: 'Знаки и символы',
-    drill: 'Проработка ошибок',
-  },
-  en: {
-    words: 'Английские слова',
-    text: 'Фрагменты кода',
-    symbols: 'Символы кода',
-    drill: 'Проработка ошибок',
-  },
-};
+/* ---------- Сессии ---------- */
 
 const HISTORY_KEY = 'thinktype-history';
-const TOPIC_KEY = 'thinktype-topic';
 const ERRORLOG_KEY = 'thinktype-errorlog';
 const LAYOUT_KEY = 'thinktype-layout';
+const LANGUAGE_KEY = 'thinktype-language';
+const CYCLE_KEY = 'thinktype-cycle';
+const FORMAT_KEY = 'thinktype-format';
 const MAX_HISTORY = 100;
 const MAX_ERRORLOG = 500;
-
-/* ---------- Состояние ---------- */
+const PAUSE_MS = 5000;
+const MIN_STAT_INTERVALS = 4;
+const COUNTER_TICK_MS = 120;
+const WORD_COUNT = 22;
+const TRAINING = 'training';
+const REVIEW = 'review';
 
 const state = {
   lang: 'ru',
-  mode: 'words',
-  topic: 'dev',
+  phase: TRAINING,
+  cycle: {},
+  reviewFocus: {},
+  format: { capitals: true, punctuation: true },
+  sessionFormat: null,
   layout: 'thinkpad',
-  text: '',
+  sourceText: '',
   chars: [],
+  spans: [],
   index: 0,
-  startedAt: null,
-  finishedAt: null,
-  errors: 0,
-  correctKeystrokes: 0,
-  errored: new Set(),
   completed: false,
-  timerId: null,
-  errorTimer: null,
-  lastSnippet: -1,
+  attempts: 0,
+  elapsed: 0,
+  lastStroke: null,
+  intervals: [],
+  errors: [],
+  errorCounts: new Map(),
+  issuePositions: [],
+  issueCursor: -1,
+  currentMissed: false,
   charMap: null,
   history: [],
   errorLog: [],
-  drillFallback: false,
 };
 
 /* ---------- DOM ---------- */
@@ -615,10 +428,22 @@ const keyboard = $('keyboard');
 const handsContainer = $('hands');
 const fingerLegend = $('fingerLegend');
 const typingCard = $('typingCard');
+const sessionPhase = $('sessionPhase');
 const lessonTitle = $('lessonTitle');
+const lessonHint = $('lessonHint');
+const settingsNotice = $('settingsNotice');
+const typingInput = $('typingInput');
+const capitalsToggle = $('capitalsToggle');
+const punctuationToggle = $('punctuationToggle');
 const statusMsg = $('statusMsg');
-const cpmEl = $('cpm');
-const accuracyEl = $('accuracy');
+const sessionResult = $('sessionResult');
+const resultTitle = $('resultTitle');
+const resultSummary = $('resultSummary');
+const findErrorBtn = $('findErrorBtn');
+const showSpeed = createCounter($('cpm'));
+const showRhythm = createCounter($('rhythm'));
+const showAccuracy = createCounter($('accuracy'));
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const errorsEl = $('errors');
 const timeEl = $('time');
 const progressFill = $('progressFill');
@@ -631,7 +456,6 @@ const coachDot = $('coachDot');
 const coachFinger = $('coachFinger');
 const coachSub = $('coachSub');
 const langSwitch = $('langSwitch');
-const modeSwitch = $('modeSwitch');
 const themeToggle = $('themeToggle');
 const themeIcon = $('themeIcon');
 const restartBtn = $('restartBtn');
@@ -641,11 +465,8 @@ const statsModal = $('statsModal');
 const statsBody = $('statsBody');
 const statsClose = $('statsClose');
 const clearStatsBtn = $('clearStatsBtn');
-const drillFromStatsBtn = $('drillFromStatsBtn');
 const layoutSwitch = $('layoutSwitch');
 const keyboardNote = $('keyboardNote');
-const topicSwitch = $('topicSwitch');
-const topicLabelEl = $('topicLabel');
 
 /* ---------- Утилиты ---------- */
 
@@ -700,20 +521,44 @@ function saveJson(key, value) {
   }
 }
 
+
+
 function loadStoredData() {
   const hist = loadJson(HISTORY_KEY, []);
-  state.history = Array.isArray(hist) ? hist.filter(h => h && typeof h === 'object') : [];
   const log = loadJson(ERRORLOG_KEY, []);
-  state.errorLog = Array.isArray(log) ? log.filter(x => x && typeof x === 'object') : [];
+  state.history = Array.isArray(hist) ? hist.filter(h => h && typeof h === 'object') : [];
+  state.errorLog = Array.isArray(log) ? log.filter(e => e && typeof e === 'object') : [];
+  const cycle = loadJson(CYCLE_KEY, {});
+  for (const lang of ['ru', 'en']) {
+    if (cycle[lang]?.phase === REVIEW) {
+      const allowed = buildCharMap(lang);
+      const focus = Object.fromEntries(Object.entries(cycle[lang].focus || {}).filter(([ch, count]) =>
+        Object.hasOwn(allowed, ch) && Number.isInteger(count) && count > 0));
+      state.cycle[lang] = { phase: REVIEW, focus };
+    }
+  }
+  if (loadJson(LANGUAGE_KEY, 'ru') === 'en') state.lang = 'en';
+  const format = loadJson(FORMAT_KEY, {});
+  state.format = { capitals: format.capitals !== false, punctuation: format.punctuation !== false };
 }
 
-function saveHistory() {
-  saveJson(HISTORY_KEY, state.history);
+function phaseLabel(phase) {
+  return phase === REVIEW ? 'Разбор ошибок' : 'Тренировка';
 }
 
-function saveErrorLog() {
-  saveJson(ERRORLOG_KEY, state.errorLog);
+function recordLabel(entry) {
+  if (entry.phase) return phaseLabel(entry.phase);
+  return { words: 'Слова', text: 'Текст или код', symbols: 'Символы', drill: 'Ошибки' }[entry.mode] || '—';
 }
+
+function errorCountText(count) {
+  const tens = count % 100;
+  const ones = count % 10;
+  const noun = tens >= 11 && tens <= 14 ? 'ошибок' : ones === 1 ? 'ошибка' :
+    ones >= 2 && ones <= 4 ? 'ошибки' : 'ошибок';
+  return count + ' ' + noun;
+}
+
 
 function formatDuration(ms) {
   const total = Math.round((ms || 0) / 1000);
@@ -739,453 +584,18 @@ function formatClock(ts) {
   }
 }
 
-function modeName(mode, lang) {
-  if (mode === 'words') return 'Слова';
-  if (mode === 'text') return lang === 'en' ? 'Код' : 'Текст';
-  if (mode === 'symbols') return 'Символы';
-  if (mode === 'drill') return 'Ошибки';
-  return mode;
-}
-
 function displayChar(ch) {
   if (ch === ' ' || ch === 'Пробел') return 'Пробел';
   if (ch === '\n' || ch === 'Enter') return 'Enter';
   return ch;
 }
 
-/* ---------- Генерация текстов ---------- */
-
-/* ---------- Темы и большие словари (content.js) ---------- */
-
-const CONTENT = (typeof window !== 'undefined' && window.THINKTYPE_CONTENT) || null;
-const poolCache = new Map();
-const queueCache = new Map();
-
-function topicList() {
-  if (CONTENT && Array.isArray(CONTENT.topics) && CONTENT.topics.length) return CONTENT.topics;
-  return [{ id: 'dev', ru: 'Программирование', en: 'Programming' }];
+function comparableChar(ch) {
+  if (state.lang === 'ru' && ch === 'ё') return 'е';
+  if (state.lang === 'ru' && ch === 'Ё') return 'Е';
+  return ch;
 }
 
-function topicLabel(id, lang) {
-  const t = topicList().find(x => x.id === id);
-  if (!t) return '';
-  return t[lang] || t.ru || '';
-}
-
-function topicWords(lang, topic) {
-  if (!CONTENT) return [];
-  const src = lang === 'ru' ? CONTENT.ruWords : CONTENT.enWords;
-  return src && Array.isArray(src[topic]) ? src[topic] : [];
-}
-
-function topicTexts(lang, topic) {
-  if (!CONTENT) return [];
-  const src = lang === 'ru' ? CONTENT.ruText : CONTENT.enText;
-  return src && Array.isArray(src[topic]) ? src[topic] : [];
-}
-
-function topicCode(topic) {
-  if (!CONTENT || !CONTENT.enCode) return [];
-  return Array.isArray(CONTENT.enCode[topic]) ? CONTENT.enCode[topic] : [];
-}
-
-function allTopicWords(lang) {
-  if (!CONTENT) return [];
-  const src = lang === 'ru' ? CONTENT.ruWords : CONTENT.enWords;
-  return src ? Object.values(src).flat() : [];
-}
-
-function allTopicTexts(lang) {
-  if (!CONTENT) return [];
-  const src = lang === 'ru' ? CONTENT.ruText : CONTENT.enText;
-  return src ? Object.values(src).flat() : [];
-}
-
-function cachedPool(key, build) {
-  if (!poolCache.has(key)) poolCache.set(key, build());
-  return poolCache.get(key);
-}
-
-// Очередь без повторов: элементы выдаются в случайном порядке, пока не кончатся,
-// затем колода перемешивается заново — задания не повторяются подряд.
-function nextFromQueue(key, items) {
-  if (!items || !items.length) return '';
-  let q = queueCache.get(key);
-  if (!q || q.src !== items) {
-    q = {
-      src: items,
-      order: shuffleCopy(items.map((_, i) => i)),
-      pos: 0,
-      last: '',
-    };
-    queueCache.set(key, q);
-  }
-  if (q.pos >= q.order.length) {
-    q.order = shuffleCopy(q.order);
-    q.pos = 0;
-    if (q.order.length > 1 && items[q.order[0]] === q.last) {
-      q.order.push(q.order.shift());
-    }
-  }
-  const item = items[q.order[q.pos]];
-  q.pos += 1;
-  q.last = item;
-  return item;
-}
-
-function wordsPoolFor(lang) {
-  return cachedPool(`words:${lang}:${state.topic}`, () => {
-    const own = topicWords(lang, state.topic);
-    const base = lang === 'ru' ? RU_WORDS : EN_WORDS;
-    const drill = lang === 'ru' ? RU_DRILL_WORDS : EN_DRILL_WORDS;
-    let pool;
-    if (state.topic === 'dev') {
-      pool = [...own, ...base, ...drill];
-    } else if (own.length >= 24) {
-      pool = own;
-    } else {
-      pool = [...own, ...base, ...allTopicWords(lang), ...drill];
-    }
-    return [...new Set(pool)];
-  });
-}
-
-function textPoolFor(lang) {
-  return cachedPool(`text:${lang}:${state.topic}`, () => {
-    const own = topicTexts(lang, state.topic);
-    if (lang === 'en') {
-      const code = state.topic === 'dev' ? EN_CODE_SNIPPETS : topicCode(state.topic);
-      if (code.length) {
-        if (state.topic === 'dev' && own.length) {
-          return { kind: 'mixed', code, texts: own };
-        }
-        return { kind: 'code', items: code };
-      }
-      return { kind: 'text', items: own.length ? own : EN_CODE_SNIPPETS };
-    }
-    const base = state.topic === 'dev' ? RU_SENTENCES : [];
-    const items = [...new Set([...own, ...base])];
-    return { kind: 'text', items: items.length ? items : RU_SENTENCES };
-  });
-}
-
-function buildSentencePack(key, items) {
-  const parts = [];
-  const used = new Set();
-  let len = 0;
-  const limit = Math.min(3, items.length);
-  let guard = 0;
-  while (parts.length < limit && guard < 40) {
-    guard += 1;
-    const sentence = nextFromQueue(key, items);
-    if (!sentence) break;
-    if (used.has(sentence)) {
-      if (used.size >= items.length) break;
-      continue;
-    }
-    used.add(sentence);
-    parts.push(sentence);
-    len += sentence.length + 1;
-    if (parts.length >= 2 && len >= 95) break;
-  }
-  return parts.join(' ');
-}
-
-function generateWords(lang) {
-  const pool = wordsPoolFor(lang);
-  const used = new Set();
-  const parts = [];
-  let len = 0;
-  let guard = 0;
-  while (len < 140 && guard < 800) {
-    guard += 1;
-    const word = nextFromQueue(`words:${lang}:${state.topic}`, pool);
-    if (!word) break;
-    if (used.has(word)) {
-      if (used.size >= pool.length) break;
-      continue;
-    }
-    used.add(word);
-    if (parts.length) {
-      parts.push(' ');
-      len += 1;
-    }
-    parts.push(word);
-    len += word.length;
-  }
-  return parts.join('');
-}
-
-function generateSentences() {
-  const pack = textPoolFor('ru');
-  return buildSentencePack(`text:ru:${state.topic}`, pack.items || []);
-}
-
-function pickCodeSnippet() {
-  const pack = textPoolFor('en');
-  if (pack.kind === 'code') {
-    return nextFromQueue(`text:en:${state.topic}`, pack.items);
-  }
-  if (pack.kind === 'mixed') {
-    if (Math.random() < 0.55) {
-      return nextFromQueue(`text:en:${state.topic}:code`, pack.code);
-    }
-    return buildSentencePack(`text:en:${state.topic}:text`, pack.texts);
-  }
-  return buildSentencePack(`text:en:${state.topic}`, pack.items);
-}
-
-function generateSymbols(lang) {
-  const source = lang === 'ru' ? RU_SYMBOLS : EN_SYMBOLS;
-  const pool = source.filter(tok => isTypeable(tok, lang));
-  if (!pool.length) return generateWords(lang);
-  const parts = [];
-  let len = 0;
-  let last = '';
-  const targetLen = lang === 'ru' ? 78 : 86;
-  while (len < targetLen) {
-    let token;
-    do {
-      token = randomItem(pool);
-    } while (token === last);
-    last = token;
-    if (parts.length) {
-      parts.push(' ');
-      len += 1;
-    }
-    parts.push(token);
-    len += token.length;
-  }
-  return parts.join('');
-}
-
-/* ---------- Разбор ошибок и режим проработки ---------- */
-
-function wordAt(text, index) {
-  if (!text || index == null || index < 0 || index >= text.length) return '';
-  let i = index;
-  if (/\s/.test(text[i])) {
-    while (i < text.length && /\s/.test(text[i])) i += 1;
-    if (i >= text.length) return '';
-  }
-  let start = i;
-  let end = i;
-  while (start > 0 && !/\s/.test(text[start - 1])) start -= 1;
-  while (end < text.length && !/\s/.test(text[end])) end += 1;
-  return text.slice(start, end);
-}
-
-function isTypeable(token, lang) {
-  const map = buildCharMap(lang);
-  for (const ch of token) {
-    if (ch === ' ' || ch === '\n') continue;
-    if (!map[ch]) return false;
-  }
-  return true;
-}
-
-function getProblemTokens(lang, limit) {
-  const weights = new Map();
-  for (let i = state.errorLog.length - 1; i >= 0; i--) {
-    const e = state.errorLog[i];
-    if (!e || e.lang !== lang) continue;
-    let token = e.word || '';
-    if (!token && e.expected && e.expected !== ' ' && e.expected !== 'Enter') token = e.expected;
-    if (!token || !isTypeable(token, lang)) continue;
-    const rec = weights.get(token) || { token, count: 0, last: 0 };
-    rec.count += 1;
-    rec.last = Math.max(rec.last, e.t || 0);
-    weights.set(token, rec);
-  }
-  return [...weights.values()]
-    .sort((a, b) => b.count - a.count || b.last - a.last)
-    .slice(0, limit || 12);
-}
-
-function getProblemChars(lang, limit) {
-  const stats = new Map();
-  for (let i = state.errorLog.length - 1; i >= 0; i--) {
-    const e = state.errorLog[i];
-    if (!e || e.lang !== lang) continue;
-    const ch = e.expected;
-    if (!ch || ch === 'Enter') continue;
-    const rec = stats.get(ch) || { ch, count: 0, last: 0 };
-    rec.count += 1;
-    rec.last = Math.max(rec.last, e.t || 0);
-    stats.set(ch, rec);
-  }
-  return [...stats.values()]
-    .sort((a, b) => b.count - a.count || b.last - a.last)
-    .slice(0, limit || 8);
-}
-
-// Пары символов вокруг места ошибки — «проблемные сочетания» (например, «бъ», «ъе», «->», «()»).
-function getProblemBigrams(lang) {
-  const out = new Map();
-  for (let i = state.errorLog.length - 1; i >= 0; i--) {
-    const e = state.errorLog[i];
-    if (!e || e.lang !== lang) continue;
-    const word = e.word || '';
-    const ch = e.expected;
-    if (!word || !ch || ch === ' ' || ch === 'Enter') continue;
-    for (let j = 0; j < word.length; j++) {
-      if (word[j] !== ch) continue;
-      const prev = word[j - 1];
-      const next = word[j + 1];
-      if (prev && prev !== ch) out.set(prev + ch, (out.get(prev + ch) || 0) + 1);
-      if (next && next !== ch) out.set(ch + next, (out.get(ch + next) || 0) + 1);
-    }
-  }
-  return out;
-}
-
-function drillWordPool(lang) {
-  return cachedPool(`drillwords:${lang}`, () => {
-    const base = lang === 'ru' ? [...RU_WORDS, ...RU_DRILL_WORDS] : [...EN_WORDS, ...EN_DRILL_WORDS];
-    return [...new Set([...allTopicWords(lang), ...base])];
-  });
-}
-
-function drillPhrasePool(lang) {
-  return cachedPool(`drillphrases:${lang}`, () => {
-    const base = lang === 'ru' ? [...RU_SENTENCES, ...RU_DRILL_PHRASES] : [...EN_DRILL_PHRASES];
-    return [...new Set([...base, ...allTopicTexts(lang)])];
-  });
-}
-
-function shuffleCopy(list) {
-  const arr = list.slice();
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function pickSome(list, count) {
-  return shuffleCopy(list).slice(0, count);
-}
-
-// Собирает пул кандидатов для проработки: слова, фразы и сочетания с проблемными
-// символами и парами символов. Каждый кандидат получает вес по частоте ошибок.
-function collectDrillCandidates(lang) {
-  const problems = getProblemChars(lang, 8);
-  if (!problems.length) return [];
-  const bigrams = getProblemBigrams(lang);
-  const wordPool = drillWordPool(lang);
-  const phrasePool = drillPhrasePool(lang);
-  const symbolPool = lang === 'ru' ? RU_SYMBOLS : EN_SYMBOLS;
-  const problemWords = getProblemTokens(lang, 6).map(t => t.token);
-  const charMap = buildCharMap(lang);
-  const scores = new Map();
-
-  const add = (token, score) => {
-    if (!token || token.length > 30) return;
-    for (const ch of token) {
-      if (!charMap[ch]) return;
-    }
-    scores.set(token, (scores.get(token) || 0) + score);
-  };
-  const isLetter = ch => /[a-zа-яё]/i.test(ch);
-
-  problems.forEach(({ ch, count }) => {
-    const w = Math.min(3, count);
-    if (ch === ' ') {
-      // Пробел: подойдут любые слова — они и так разделены пробелами
-      pickSome(wordPool, 12).forEach(word => add(word, w));
-      return;
-    }
-    if (isLetter(ch)) {
-      const words = wordPool.filter(x => x.includes(ch));
-      pickSome(words, 12).forEach(x => add(x, w));
-      const phrases = phrasePool.filter(x => x.includes(ch));
-      pickSome(phrases, 4).forEach(x => add(x, w * 1.3));
-    } else {
-      const syms = symbolPool.filter(x => x.includes(ch));
-      pickSome(syms, 8).forEach(x => add(x, w * 1.5));
-      const phrases = phrasePool.filter(x => x.includes(ch));
-      pickSome(phrases, 4).forEach(x => add(x, w * 1.2));
-      const words = wordPool.filter(x => x.includes(ch));
-      pickSome(words, 4).forEach(x => add(x, w));
-    }
-  });
-
-  // Сочетания, в которых была ошибка, — даём слова и фразы с этой парой
-  bigrams.forEach((cnt, bg) => {
-    const w = Math.min(3, cnt) * 2;
-    pickSome(wordPool.filter(x => x.includes(bg)), 5).forEach(x => add(x, w));
-    pickSome(phrasePool.filter(x => x.includes(bg)), 3).forEach(x => add(x, w * 1.2));
-    pickSome(symbolPool.filter(x => x.includes(bg)), 3).forEach(x => add(x, w * 1.3));
-  });
-
-  // Сами слова с ошибками — по одному разу в пуле, без навязчивого повтора
-  problemWords.forEach(tok => add(tok, 2));
-
-  // Убираем короткие фрагменты, которые целиком входят в более длинные фразы
-  // (чтобы «Код:» не повторялся отдельно перед «Код: 42.»)
-  const all = [...scores.entries()].map(([token, score]) => ({ token, score }));
-  const kept = [];
-  all.slice().sort((a, b) => b.token.length - a.token.length).forEach(c => {
-    if (kept.some(k => k.token.includes(c.token))) return;
-    kept.push(c);
-  });
-  kept.forEach(c => { c.sortKey = c.score * (0.55 + Math.random() * 0.95); });
-  kept.sort((a, b) => b.sortKey - a.sortKey);
-  return kept.slice(0, 44);
-}
-
-function buildDrillText(candidates, targetLen) {
-  if (!candidates.length) return '';
-  const parts = [];
-  let len = 0;
-  const limit = targetLen || 110;
-  // Если пул кандидатов невелик, не повторяем слова: останавливаемся, когда все использованы
-  const cycleLen = candidates.reduce((sum, c) => sum + c.token.length, 0) + Math.max(0, candidates.length - 1);
-  const effectiveLimit = candidates.length >= 4 ? Math.min(limit, cycleLen) : limit;
-  let remaining = [];
-  let last = '';
-  const refill = () => {
-    remaining = shuffleCopy(candidates);
-    if (remaining.length > 1 && remaining[0].token === last) {
-      remaining.push(remaining.shift());
-    }
-  };
-  let guard = 0;
-  while (len < effectiveLimit && guard < 2000) {
-    guard += 1;
-    if (!remaining.length) refill();
-    let idx = 0;
-    if (remaining[idx].token === last && remaining.length > 1) idx = 1;
-    const item = remaining.splice(idx, 1)[0];
-    last = item.token;
-    if (parts.length) {
-      parts.push(' ');
-      len += 1;
-    }
-    parts.push(item.token);
-    len += item.token.length;
-  }
-  return parts.join('');
-}
-
-function generateDrill(lang) {
-  return buildDrillText(collectDrillCandidates(lang));
-}
-
-function generateText() {
-  state.drillFallback = false;
-  if (state.mode === 'drill') {
-    const drill = generateDrill(state.lang);
-    if (drill) return drill;
-    state.drillFallback = true;
-    return generateWords(state.lang);
-  }
-  if (state.mode === 'words') return generateWords(state.lang);
-  if (state.mode === 'symbols') return generateSymbols(state.lang);
-  // mode === 'text'
-  if (state.lang === 'en') return pickCodeSnippet();
-  return generateSentences();
-}
 
 /* ---------- Клавиатура ---------- */
 
@@ -1420,69 +830,118 @@ function buildCharMap(lang) {
     if (!map[un]) map[un] = { code, shift: false };
     if (sh && sh !== un && !map[sh]) map[sh] = { code, shift: true };
   });
-  map[' '] = { code: 'Space', shift: false, ignoreShift: true };
-  map['\n'] = { code: 'Enter', shift: false, ignoreShift: true };
+  map[' '] = { code: 'Space', shift: false };
   return map;
 }
 
 /* ---------- Отрисовка текста ---------- */
 
-function makeCharSpan(ch, index) {
+function makeCharSpan(ch, index, focusCount) {
   const span = document.createElement('span');
   span.className = 'char';
   span.dataset.index = String(index);
   if (ch === ' ') {
     span.classList.add('space');
     span.textContent = ' ';
-  } else if (ch === '\n') {
-    span.classList.add('newline');
-    span.textContent = '↵';
   } else {
     span.textContent = ch;
+  }
+  if (focusCount) {
+    span.classList.add('char-focus');
+    span.dataset.reviewCount = String(focusCount);
+    span.title = '«' + displayChar(ch) + '» в разборе · ' + errorCountText(focusCount);
   }
   return span;
 }
 
-function renderText() {
-  textDisplay.innerHTML = '';
-  let line = document.createElement('div');
-  line.className = 'line';
 
-  state.chars.forEach((ch, i) => {
-    if (ch === '\n') {
-      line.appendChild(makeCharSpan('\n', i));
-      textDisplay.appendChild(line);
-      line = document.createElement('div');
-      line.className = 'line';
-    } else {
-      line.appendChild(makeCharSpan(ch, i));
+// Prefer review targets first, then the fullest line of whole words.
+function fitPassage(source, limit, reviewMarks) {
+  if (source.length <= limit) return source;
+  const words = source.split(' ');
+  const stop = source.match(/[.!?]$/)?.[0] || '';
+  const targets = Object.entries(reviewMarks || {});
+  const totalWeight = targets.reduce((sum, [, weight]) => sum + weight, 0);
+  let best = '';
+  let bestWeight = -1;
+  for (let start = 0; start < words.length; start++) {
+    let run = '';
+    let candidate = '';
+    for (let i = start; i < words.length; i++) {
+      const next = run ? run + ' ' + words[i] : words[i];
+      const ended = /[.!?]$/.test(next) ? next : next.replace(/[,:;]$/, '') + stop;
+      // A shorter word later in the passage can still fit the remaining space.
+      if (ended.length > limit) continue;
+      run = next;
+      candidate = ended;
+      if (candidate.length === limit) break;
     }
-  });
-  textDisplay.appendChild(line);
-  refreshCharStates();
-}
-
-function ensureVisible(el) {
-  const display = textDisplay;
-  const top = el.offsetTop - display.offsetTop;
-  const bottom = top + el.offsetHeight;
-  if (top < display.scrollTop) {
-    display.scrollTop = Math.max(0, top - 10);
-  } else if (bottom > display.scrollTop + display.clientHeight) {
-    display.scrollTop = bottom - display.clientHeight + 10;
+    if (!candidate) continue;
+    if (start && state.sessionFormat.capitals) candidate = candidate[0].toUpperCase() + candidate.slice(1);
+    const weight = targets.reduce((sum, [ch, count]) => sum + (candidate.includes(ch) ? count : 0), 0);
+    if (weight > bestWeight || (weight === bestWeight && candidate.length > best.length)) {
+      best = candidate;
+      bestWeight = weight;
+    }
+    if (weight === totalWeight && candidate.length === limit) break;
   }
+  // Even a very small window gets a complete word.
+  return best || words.reduce((a, b) => a.length <= b.length ? a : b);
 }
 
-function refreshCharStates() {
-  const spans = textDisplay.querySelectorAll('.char');
-  spans.forEach((el, i) => {
-    el.classList.remove('error');
-    el.classList.toggle('done', i < state.index);
-    el.classList.toggle('current', i === state.index && !state.completed);
+function renderText(text, reviewMarks) {
+  state.chars = Array.from(text);
+  const line = makeEl('div', 'line');
+  state.spans = state.chars.map((ch, i) => {
+    const span = makeCharSpan(ch, i, reviewMarks?.[ch]);
+    line.appendChild(span);
+    return span;
   });
-  const current = spans[state.index];
-  if (current && !state.completed) ensureVisible(current);
+  textDisplay.lang = state.lang;
+  textDisplay.replaceChildren(line);
+  moveCursor();
 }
+
+function fitExercise() {
+  const width = textDisplay.clientWidth;
+  if (!width || !state.spans.length) return;
+  // Measure natural spaces, including after a resize of an already fitted line.
+  state.spans[0].parentNode.classList.remove('justified');
+  const inset = state.spans[0].offsetLeft;
+  const available = Math.max(1, width - 2 * inset);
+  // Average over the whole monospace line to keep fractional glyph widths.
+  const contentWidth = () => {
+    const last = state.spans.at(-1);
+    return last.offsetLeft + last.offsetWidth - inset;
+  };
+  if (!state.attempts) {
+    const capacity = Math.floor(available * state.spans.length / contentWidth());
+    const marks = state.phase === REVIEW ? focusForFormat() : null;
+    const fitted = fitPassage(state.sourceText, capacity, marks);
+    if (fitted !== state.chars.join('')) renderText(fitted, marks);
+    updateLessonHint(marks);
+    updateHint();
+  }
+  const line = state.spans[0].parentNode;
+  const natural = contentWidth();
+  const spaces = state.chars.filter(ch => ch === ' ').length;
+  const spare = available - natural;
+  // Count only whole unused slots. A fractional glyph is normal even on a full line.
+  const emptySlots = Math.floor(spare * state.chars.length / natural);
+  line.classList.toggle('justified', spare > 0 && spaces > 0 && emptySlots <= 2 * spaces);
+  // If the window shrinks mid-exercise, keep the original positions and score.
+  line.style.transform = natural > available ? 'scale(' + available / natural + ')' : '';
+}
+
+function moveCursor(previous) {
+  if (previous) {
+    previous.classList.remove('current', 'error');
+    previous.classList.add('done');
+  }
+  const current = state.spans[state.index];
+  if (current) current.classList.add('current');
+}
+
 
 /* ---------- Подсказка: клавиша + палец ---------- */
 
@@ -1508,46 +967,39 @@ function updateHint() {
     coachShift.classList.add('hidden');
     coachDot.style.setProperty('--fc', green);
     coachFinger.textContent = 'Задание выполнено!';
-    coachSub.textContent = 'Нажмите Enter или «Другое задание», чтобы продолжить.';
+    coachSub.textContent = 'Нажмите Enter, чтобы продолжить.';
     return;
   }
 
   const target = state.chars[state.index];
   if (target === undefined) return;
-  const yoAsE = isRuYo(target);
-  const info = yoAsE ? { code: 'KeyT', shift: target === 'Ё' } : state.charMap[target];
+  const preferred = comparableChar(target);
+  const info = state.charMap[preferred];
   if (!info) return;
 
   const finger = FINGER_BY_CODE[info.code] || 'thumb';
   const f = FINGERS[finger];
   const color = f.color;
 
-  const display = target === ' ' ? 'Пробел' : target === '\n' ? 'Enter' : target;
+  const display = displayChar(target);
 
   coachBadge.style.setProperty('--fc', color);
   coachBadge.style.setProperty('--fc-soft', hexToRgba(color, 0.26));
   coachBadge.style.setProperty('--fc-strong', hexToRgba(color, 0.72));
   coachBadge.style.setProperty('--fc-glow', hexToRgba(color, 0.3));
   coachBadge.classList.toggle('wide', display.length > 1);
-  coachChar.textContent = display === 'Enter' ? '↵' : display;
+  coachChar.textContent = display;
   coachShift.classList.toggle('hidden', !info.shift);
   coachDot.style.setProperty('--fc', color);
   coachFinger.textContent = f.full;
 
-  if (yoAsE) {
-    const compactAlt = state.layout === 'compact' ? ' или Esc (совмещена с «ё»)' : '';
-    if (info.shift) {
-      coachSub.textContent = `«Ё» засчитывается как «Е»: удерживайте Shift и нажмите «е»${compactAlt ? ' или Esc' : ''}`;
-    } else {
-      coachSub.textContent = `«ё» засчитывается как «е» — можно нажать «е», «ё»${compactAlt}`;
-    }
+  if (state.lang === 'ru' && /^[её]$/i.test(target)) {
+    coachSub.textContent = info.shift ? 'Подойдут «Е» и «Ё» с Shift.' : 'Подойдут «е» и «ё».';
   } else if (info.shift) {
     const side = finger.startsWith('l-') ? 'правой рукой' : 'левой рукой';
     coachSub.textContent = `Удерживайте Shift ${side} и нажмите «${display}»`;
   } else if (target === ' ') {
     coachSub.textContent = 'Пробел — можно нажать большим пальцем любой руки';
-  } else if (target === '\n') {
-    coachSub.textContent = state.layout === 'mac' ? 'Return (Enter) — правый мизинец' : 'Enter — правый мизинец';
   } else {
     coachSub.textContent = state.lang === 'ru'
       ? 'Исходная позиция: ФЫВА — ОЛДЖ'
@@ -1574,343 +1026,369 @@ function updateHint() {
   }
 }
 
-/* ---------- Статистика ---------- */
+
+/* ---------- Показатели сессии ---------- */
 
 function formatTime(ms) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const m = String(Math.floor(total / 60)).padStart(2, '0');
-  const s = String(total % 60).padStart(2, '0');
-  return `${m}:${s}`;
+  const total = Math.floor(ms / 1000);
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
 }
 
-function updateStats() {
-  const now = performance.now();
-  const end = state.completed ? state.finishedAt : now;
-  const elapsed = state.startedAt ? Math.max(0, end - state.startedAt) : 0;
-
-  // Скорость — в знаках (символах) в минуту; в зачёт идут только верно набранные символы.
-  let cpm = 0;
-  if (state.startedAt && elapsed > 0) {
-    const minMs = state.completed ? 1 : 1200;
-    if (elapsed >= minMs) {
-      cpm = Math.round(state.correctKeystrokes / (elapsed / 60000));
+function recordStroke(now) {
+  if (state.lastStroke !== null) {
+    const interval = now - state.lastStroke;
+    if (interval > 0 && interval <= PAUSE_MS) {
+      state.elapsed += interval;
+      state.intervals.push(interval);
     }
   }
-  if (!Number.isFinite(cpm) || cpm < 0) cpm = 0;
+  state.lastStroke = now;
+  state.attempts++;
+}
 
-  // Точность — доля символов, набранных без ошибки с первой попытки.
-  // Каждая ошибочная позиция считается один раз, сколько бы неверных клавиш
-  // ни было нажато, пока курсор ждёт правильную.
-  const attempts = state.correctKeystrokes + state.errors;
-  const accuracy = attempts > 0
-    ? Math.round((state.correctKeystrokes / attempts) * 100)
-    : 100;
+function sessionStats() {
+  const { elapsed, intervals, attempts, index, currentMissed, errors } = state;
+  const speed = count => elapsed >= 300 ? Math.round(count * 60000 / elapsed) : 0;
+  const seen = index + Number(currentMissed);
+  let rhythm = null;
+  if (intervals.length >= MIN_STAT_INTERVALS) {
+    const mean = elapsed / intervals.length;
+    const variance = intervals.reduce((sum, interval) => sum + (interval - mean) ** 2, 0) / intervals.length;
+    rhythm = Math.round(100 / (1 + (Math.sqrt(variance) / mean) ** 2));
+  }
+  return {
+    cpm: speed(index),
+    tempo: speed(attempts),
+    rhythm,
+    accuracy: seen ? Math.min(errors.length ? 99 : 100, Math.round((seen - errors.length) / seen * 100)) : 100,
+    errors: errors.length,
+    durationMs: Math.round(elapsed),
+  };
+}
 
-  const progress = state.chars.length ? state.index / state.chars.length : 0;
-  const pct = Math.round(progress * 100);
+function createCounter(element) {
+  let current = null;
+  let target = null;
+  let steps = 0;
+  let timer = null;
 
-  cpmEl.textContent = String(cpm);
-  accuracyEl.textContent = String(accuracy);
-  errorsEl.textContent = String(state.errors);
-  errorsEl.classList.toggle('has-errors', state.errors > 0);
-  timeEl.textContent = formatTime(elapsed);
-  progressFill.style.width = `${(progress * 100).toFixed(1)}%`;
-  progressLabel.textContent = `${pct}%`;
+  function paint(value) {
+    current = value;
+    const text = value === null ? '—' : String(Math.round(value));
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  function advance() {
+    paint(current + (target - current) / steps);
+    steps--;
+    timer = steps ? window.setTimeout(advance, COUNTER_TICK_MS) : null;
+  }
+
+  return (value, animate) => {
+    if (!animate || current === null || value === null) {
+      window.clearTimeout(timer);
+      timer = null;
+      target = value;
+      paint(value);
+    } else if (value !== target) {
+      // Retarget without postponing the next tick during fast typing.
+      target = value;
+      steps = 4;
+      if (timer === null) timer = window.setTimeout(advance, COUNTER_TICK_MS);
+    }
+  };
+}
+
+function updateStats(metrics = sessionStats()) {
+  const progress = state.index / state.chars.length * 100;
+  const pct = state.completed ? 100 : Math.floor(progress);
+  const live = !state.completed && state.attempts > 0;
+  const animate = live && !reducedMotion?.matches;
+  const warmingUp = !state.completed && state.intervals.length < MIN_STAT_INTERVALS;
+  showSpeed(warmingUp ? null : metrics.cpm, animate);
+  showRhythm(metrics.rhythm, animate);
+  showAccuracy(metrics.accuracy, animate);
+  errorsEl.textContent = errorCountText(metrics.errors);
+  errorsEl.classList.toggle('has-errors', metrics.errors > 0);
+  timeEl.textContent = formatTime(metrics.durationMs);
+  progressFill.style.width = progress.toFixed(1) + '%';
+  progressLabel.textContent = pct + '%';
   progressTrack.setAttribute('aria-valuenow', String(pct));
 }
 
-/* ---------- Таймер ---------- */
+/* ---------- Цикл тренировки ---------- */
 
-function startTimer() {
-  stopTimer();
-  state.timerId = window.setInterval(() => {
-    if (state.startedAt && !state.completed) updateStats();
-  }, 200);
+function orderedErrors(counts) {
+  return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
-function stopTimer() {
-  if (state.timerId !== null) {
-    window.clearInterval(state.timerId);
-    state.timerId = null;
+function showNextIssue(announce = true) {
+  if (!state.completed || !state.issuePositions.length) return;
+  const previous = state.issuePositions[state.issueCursor];
+  state.spans[previous]?.classList.remove('char-selected-issue');
+  state.issueCursor = (state.issueCursor + 1) % state.issuePositions.length;
+  const position = state.issuePositions[state.issueCursor];
+  const span = state.spans[position];
+  span.classList.add('char-selected-issue');
+  if (announce) {
+    const char = displayChar(state.chars[position]);
+    statusMsg.className = 'status-msg';
+    statusMsg.textContent = 'Ошибка ' + (state.issueCursor + 1) + ' из ' + state.issuePositions.length +
+      '. «' + char + '» на позиции ' + (position + 1) + '. Неверных нажатий — ' + span.dataset.issue + '.';
   }
 }
 
-/* ---------- Проверка нажатия ---------- */
-
-function isRuYo(target) {
-  return state.lang === 'ru' && (target === 'ё' || target === 'Ё');
-}
-
-function isCorrectKeyEvent(e, target, info) {
-  if (target === '\n') return e.code === 'Enter';
-  // На русском «ё» засчитывается и при нажатии клавиши «е» (KeyT)
-  if (isRuYo(target)) {
-    const wantShift = target === 'Ё';
-    if (e.key === (wantShift ? 'Е' : 'е')) return true;
-    if (e.code === 'KeyT' && e.shiftKey === wantShift) return true;
-    // На 60% клавиша Esc совмещена с «ё»/`
-    if (state.layout === 'compact' && e.code === 'Escape' && e.shiftKey === wantShift) return true;
-  }
-  if (!info) return e.key === target;
-  if (e.code !== info.code) return false;
-  // e.key === target покрывает Caps Lock и нестандартные раскладки
-  if (e.key === target) return true;
-  if (info.ignoreShift) return true;
-  return e.shiftKey === info.shift;
-}
-
-function logError(e, target, info) {
-  const expectedChar = target === '\n' ? 'Enter' : target === ' ' ? ' ' : target;
-  const entry = {
-    t: Date.now(),
-    lang: state.lang,
-    mode: state.mode,
-    topic: state.topic,
-    pos: state.index,
-    expected: expectedChar,
-    pressed: e.key === ' ' ? ' ' : e.key,
-    pressedCode: e.code || '',
-    shift: !!e.shiftKey,
-    expectedShift: info ? !!info.shift : false,
-    finger: info ? (FINGER_BY_CODE[info.code] || 'thumb') : null,
-    pressedFinger: FINGER_BY_CODE[e.code] || null,
-    word: wordAt(state.text, state.index),
-  };
-  state.errorLog.push(entry);
-  if (state.errorLog.length > MAX_ERRORLOG) {
-    state.errorLog.splice(0, state.errorLog.length - MAX_ERRORLOG);
-  }
-  saveErrorLog();
-  if (statsModal && !statsModal.hidden) renderStatsPanel();
-}
-
-function recordLesson() {
-  const durationMs = state.startedAt && state.finishedAt ? Math.max(0, state.finishedAt - state.startedAt) : 0;
-  const entry = {
-    t: Date.now(),
-    lang: state.lang,
-    mode: state.mode,
-    topic: state.topic,
-    cpm: Number(cpmEl.textContent) || 0,
-    accuracy: Number(accuracyEl.textContent) || 100,
-    errors: state.errors,
-    chars: state.chars.length,
-    durationMs: Math.round(durationMs),
-  };
-  state.history.push(entry);
-  if (state.history.length > MAX_HISTORY) {
-    state.history.splice(0, state.history.length - MAX_HISTORY);
-  }
-  saveHistory();
-  if (statsModal && !statsModal.hidden) renderStatsPanel();
-}
-
-function handleError(e, target, info, codeKey) {
-  if (codeKey) {
-    codeKey.classList.remove('wrong');
-    void codeKey.offsetWidth;
-    codeKey.classList.add('wrong');
-    window.clearTimeout(codeKey._wrongTimer);
-    codeKey._wrongTimer = window.setTimeout(() => codeKey.classList.remove('wrong'), 430);
-  }
-
-  const current = textDisplay.querySelector('.char.current');
-  if (current) {
-    current.classList.remove('error');
-    void current.offsetWidth;
-    current.classList.add('error');
-    window.clearTimeout(state.errorTimer);
-    state.errorTimer = window.setTimeout(() => {
-      if (current.isConnected) current.classList.remove('error');
-    }, 430);
-  }
-
-  const finger = info ? (FINGER_BY_CODE[info.code] || 'thumb') : null;
-  const f = finger ? FINGERS[finger] : null;
-  const display = target === ' ' ? 'Пробел' : target === '\n' ? 'Enter' : target;
-
-  let msg;
-  if (e.key === 'Backspace') {
-    msg = `Backspace не нужен: исправления не предусмотрены. Просто нажмите «${display}».`;
-  } else if (info && info.shift && e.code === info.code && e.shiftKey !== info.shift) {
-    const side = finger && finger.startsWith('l-') ? 'правой рукой' : 'левой рукой';
-    msg = `Нужен Shift: удерживайте Shift ${side} и нажмите «${display}».`;
-  } else if (info && !info.shift && !info.ignoreShift && e.code === info.code && e.shiftKey) {
-    msg = `Shift не нужен: отпустите Shift и нажмите «${display}».`;
-  } else if (info) {
-    msg = `Ошибка! Нужна клавиша «${display}»${info.shift ? ' с Shift' : ''}${f ? ' — ' + f.full : ''}.`;
-  } else {
-    msg = 'Ошибка! Попробуйте ещё раз.';
-  }
-
-  statusMsg.textContent = msg;
-  statusMsg.className = 'status-msg error';
-}
-
-/* ---------- Завершение задания ---------- */
-
-function finishLesson() {
+function finishSession() {
   state.completed = true;
-  state.finishedAt = performance.now();
-  stopTimer();
-
-  refreshCharStates();
-  updateStats();
+  state.lastStroke = null;
+  const metrics = sessionStats();
+  updateStats(metrics);
   updateHint();
 
-  typingCard.classList.add('completed');
-  const cpm = cpmEl.textContent;
-  const acc = accuracyEl.textContent;
+  const errors = orderedErrors(state.errorCounts);
+  const wasTraining = state.phase === TRAINING;
+  state.cycle[state.lang] = wasTraining ? { phase: REVIEW, focus: Object.fromEntries(errors) } : { phase: TRAINING };
+  saveJson(CYCLE_KEY, state.cycle);
+
+  // Подтверждённую сессию записываем один раз, вместе с её ошибками.
+  const record = { t: Date.now(), lang: state.lang, phase: state.phase, chars: state.chars.length, ...metrics };
+  state.history = [...state.history, record].slice(-MAX_HISTORY);
+  state.errorLog = [...state.errorLog, ...state.errors].slice(-MAX_ERRORLOG);
+  saveJson(HISTORY_KEY, state.history);
+  saveJson(ERRORLOG_KEY, state.errorLog);
+
+  resultTitle.textContent = errors.length ? 'Отметки под символами показывают ошибки' : 'Без ошибок';
+  resultSummary.textContent = wasTraining
+    ? (errors.length ? 'Следующее задание сделает упор на символы с ошибками.' : 'Дальше будет разбор без акцента на отдельных символах.')
+    : 'Дальше будет новая тренировка.';
+  findErrorBtn.hidden = !errors.length;
+  findErrorBtn.textContent = state.issuePositions.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
+  showNextIssue(false);
+  sessionResult.hidden = false;
+  const arrow = makeEl('span', null, '→');
+  arrow.setAttribute('aria-hidden', 'true');
+  nextBtn.replaceChildren(wasTraining ? 'К разбору ошибок' : 'К тренировке', arrow);
+  nextBtn.hidden = false;
+  restartBtn.hidden = true;
+  statusMsg.textContent = 'Сессия завершена. Нажмите Enter, чтобы продолжить.';
   statusMsg.className = 'status-msg success';
-  statusMsg.textContent = `Готово! ${cpm} знаков/мин · точность ${acc}% · ошибок: ${state.errors}`;
-  recordLesson();
+  if (document.activeElement === typingInput) nextBtn.focus({ preventScroll: true });
+  typingCard.classList.add('completed');
 }
 
-/* ---------- Запуск задания ---------- */
-
-function startLesson(keepText) {
-  stopTimer();
-  window.clearTimeout(state.errorTimer);
-
+function startSession(keepText = false) {
   state.completed = false;
-  state.startedAt = null;
-  state.finishedAt = null;
-  state.errors = 0;
-  state.correctKeystrokes = 0;
-  state.errored = new Set();
   state.index = 0;
-  state.timerId = null;
+  state.attempts = 0;
+  state.elapsed = 0;
+  state.lastStroke = null;
+  state.intervals = [];
+  state.errors = [];
+  state.errorCounts = new Map();
+  state.issuePositions = [];
+  state.issueCursor = -1;
+  state.currentMissed = false;
   state.charMap = buildCharMap(state.lang);
-
-  if (!keepText || !state.text) {
-    state.text = generateText();
+  if (!keepText) {
+    const next = state.cycle[state.lang];
+    state.phase = next?.phase || TRAINING;
+    state.reviewFocus = next?.focus || {};
+    state.sessionFormat = { ...state.format };
+    const focus = state.phase === REVIEW ? focusForFormat() : null;
+    state.sourceText = window.THINKTYPE_CONTENT.generateText(state.lang, { wordCount: WORD_COUNT, focus, ...state.sessionFormat });
+  } else {
+    state.sourceText = state.chars.join('');
   }
-  state.chars = Array.from(state.text);
 
-  writingCleanup();
-  lessonTitle.textContent = lessonTitleText(state.lang, state.mode);
+  const isReview = state.phase === REVIEW;
+  sessionPhase.textContent = phaseLabel(state.phase);
+  sessionPhase.classList.toggle('is-review', isReview);
+  lessonTitle.textContent = state.lang === 'ru' ? 'Русские псевдослова' : 'Английские псевдослова';
   typingCard.classList.remove('completed');
+  typingInput.lang = state.lang;
+  typingInput.value = '';
+  sessionResult.hidden = true;
+  findErrorBtn.hidden = true;
+  nextBtn.hidden = true;
+  restartBtn.hidden = false;
   statusMsg.textContent = '';
   statusMsg.className = 'status-msg';
+  keyboard.querySelectorAll('.key.wrong, .key.correct-flash, .key.pressed').forEach(el =>
+    el.classList.remove('wrong', 'correct-flash', 'pressed'));
 
-  if (state.mode === 'drill' && state.drillFallback) {
-    statusMsg.textContent = `Пока нет ошибок для языка ${state.lang.toUpperCase()} — наберите пару заданий, и проблемные слова появятся здесь.`;
-  }
-
-  renderText();
-  updateHint();
+  renderText(state.sourceText, isReview ? focusForFormat() : null);
+  fitExercise();
   updateStats();
+  updateSettingsNotice();
 }
 
-function writingCleanup() {
-  keyboard.querySelectorAll('.key.wrong, .key.correct-flash, .key.pressed').forEach(el => {
-    el.classList.remove('wrong', 'correct-flash', 'pressed');
-  });
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    const ae = document.activeElement;
-    if (ae.tagName === 'BUTTON') ae.blur();
+function updateLessonHint(reviewMarks) {
+  if (!reviewMarks) {
+    lessonHint.textContent = 'При ошибке курсор остаётся на месте. Нажмите нужную клавишу, чтобы продолжить.';
+  } else if (state.chars.some(ch => reviewMarks[ch])) {
+    lessonHint.textContent = 'Синие отметки под символами показывают, что стоит потренировать.';
+  } else if (!Object.keys(state.reviewFocus).length) {
+    lessonHint.textContent = 'В предыдущей тренировке не было ошибок. Наберите новую строку.';
+  } else if (!Object.keys(reviewMarks).length) {
+    lessonHint.textContent = 'Ошибки были на знаках, которые сейчас отключены. Наберите новую строку.';
+  } else {
+    lessonHint.textContent = 'В этой строке нет символов из предыдущей тренировки.';
   }
+}
+
+function focusForFormat() {
+  const { capitals, punctuation } = state.sessionFormat;
+  const focus = new Map();
+  for (const [ch, count] of Object.entries(state.reviewFocus)) {
+    if (!punctuation && !/^[а-яёa-z ]$/i.test(ch)) continue;
+    const target = capitals ? ch : ch.toLowerCase();
+    focus.set(target, (focus.get(target) || 0) + count);
+  }
+  return Object.fromEntries(focus);
+}
+
+function updateSettingsNotice() {
+  settingsNotice.hidden = state.format.capitals === state.sessionFormat.capitals &&
+    state.format.punctuation === state.sessionFormat.punctuation;
+}
+
+function nextSession() {
+  if (state.completed) startSession();
 }
 
 /* ---------- Нажатия ---------- */
 
-const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph', 'OS', 'Fn']);
-const IGNORED_NAV_KEYS = new Set([
-  'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End',
-  'Insert', 'Delete', 'Escape', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
-]);
+function flash(element, className, duration) {
+  if (!element) return;
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+  const timer = className + 'Timer';
+  window.clearTimeout(element[timer]);
+  element[timer] = window.setTimeout(() => element.classList.remove(className), duration);
+}
 
-function onKeyDown(e) {
-  if (statsModal && !statsModal.hidden) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
+function acceptStroke(pressed, correct, codeKey, code = '') {
+  if (state.completed) return;
+  const target = state.chars[state.index];
+  const current = state.spans[state.index];
+  recordStroke(performance.now());
+  if (correct) {
+    state.index++;
+    state.currentMissed = false;
+    flash(codeKey, 'correct-flash', 320);
+    moveCursor(current);
+    statusMsg.textContent = '';
+    statusMsg.className = 'status-msg';
+    if (state.index === state.chars.length) {
+      finishSession();
+      return;
+    }
+    updateHint();
+  } else {
+    const count = Number(current.dataset.issue || 0) + 1;
+    current.classList.add('char-issue');
+    current.dataset.issue = String(count);
+    if (count > 1) current.dataset.repeatLabel = count < 10 ? String(count) : '9+';
+    current.title = '«' + displayChar(target) + '» · неверных нажатий: ' + count;
+    if (!state.currentMissed) {
+      state.currentMissed = true;
+      state.issuePositions.push(state.index);
+      state.errorCounts.set(target, (state.errorCounts.get(target) || 0) + 1);
+      state.errors.push({
+        t: Date.now(), lang: state.lang, phase: state.phase,
+        expected: target, pressed,
+        finger: FINGER_BY_CODE[state.charMap[comparableChar(target)]?.code] || null,
+        pressedFinger: FINGER_BY_CODE[code] || null,
+      });
+    }
+    flash(codeKey, 'wrong', 430);
+    flash(current, 'error', 430);
+    if (state.lang === 'ru' && /^[её]$/i.test(target)) {
+      statusMsg.textContent = comparableChar(target) === 'Е' ? 'Нажмите «Е» или «Ё» с Shift.' : 'Нажмите «е» или «ё».';
+    } else {
+      statusMsg.textContent = 'Нужна клавиша «' + displayChar(target) + '»' +
+        (state.charMap[target]?.shift ? ' с Shift.' : '.');
+    }
+    statusMsg.className = 'status-msg error';
+  }
+  updateStats();
+}
+
+function onKeyDown(event) {
+  if (!statsModal.hidden) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
       closeStats();
+    } else if (event.key === 'Tab') {
+      if (event.shiftKey && document.activeElement === statsClose) {
+        event.preventDefault();
+        clearStatsBtn.focus();
+      } else if (!event.shiftKey && document.activeElement === clearStatsBtn) {
+        event.preventDefault();
+        statsClose.focus();
+      }
     }
     return;
   }
-
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-  const codeKey = findKey(e.code);
-  const isModifier = MODIFIER_KEYS.has(e.key);
-
-  if (isModifier) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  const fromOption = event.target === capitalsToggle || event.target === punctuationToggle;
+  if (event.target !== typingInput) {
+    if (!fromOption && event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+    if ((event.key === ' ' || event.key === 'Enter') && (fromOption || event.target?.closest?.('button, a'))) return;
+  }
+  if (state.completed) {
+    if (event.key === 'Enter' && !event.repeat) {
+      event.preventDefault();
+      nextSession();
+    }
+    return;
+  }
+  const codeKey = KEYMAPS[state.lang][event.code] || ['ShiftLeft', 'ShiftRight', 'Space', 'Escape'].includes(event.code)
+    ? findKey(event.code) : null;
+  if (event.key === 'Shift') {
     if (codeKey) codeKey.classList.add('pressed');
     return;
   }
-
-  const shouldPrevent = e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace' ||
-    e.key === 'Tab' || e.key === 'Space';
-  if (shouldPrevent) e.preventDefault();
-
-  if (e.repeat) return;
-
-  if (codeKey) {
-    codeKey.classList.add('pressed');
-    window.clearTimeout(codeKey._pressTimer);
-    codeKey._pressTimer = window.setTimeout(() => codeKey.classList.remove('pressed'), 220);
-  }
-
-  if (state.completed) {
-    if (e.key === 'Enter') startLesson(false);
-    return;
-  }
-
-  const curTarget = state.chars[state.index];
-  const compactYo = state.layout === 'compact' && curTarget !== undefined && isRuYo(curTarget) &&
-    e.code === 'Escape' && e.key === 'Escape';
-  if (IGNORED_NAV_KEYS.has(e.key) && !compactYo) return;
-
-  if (state.startedAt === null) {
-    state.startedAt = performance.now();
-    startTimer();
-  }
-
   const target = state.chars[state.index];
   const info = state.charMap[target];
-  const correct = isCorrectKeyEvent(e, target, info);
-
-  if (correct) {
-    state.correctKeystrokes += 1;
-    state.index += 1;
-
-    if (codeKey) {
-      codeKey.classList.remove('correct-flash');
-      void codeKey.offsetWidth;
-      codeKey.classList.add('correct-flash');
-      window.clearTimeout(codeKey._correctTimer);
-      codeKey._correctTimer = window.setTimeout(() => codeKey.classList.remove('correct-flash'), 320);
-    }
-
-    statusMsg.textContent = '';
-    statusMsg.className = 'status-msg';
-
-    if (state.index >= state.chars.length) {
-      finishLesson();
-    } else {
-      refreshCharStates();
-      updateHint();
-      updateStats();
-    }
-  } else {
-    if (!state.errored.has(state.index)) {
-      state.errored.add(state.index);
-      state.errors += 1;
-      logError(e, target, info);
-    }
-    handleError(e, target, info, codeKey);
-    updateStats();
-  }
+  const physical = KEYMAPS[state.lang][event.code];
+  const compactYo = state.layout === 'compact' && state.lang === 'ru' && /[ёЁ]/.test(target) && event.code === 'Escape';
+  if (event.key.length !== 1 && !compactYo) return;
+  if (event.target === typingInput && (!event.code || event.code === 'Unidentified')) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (fromOption) event.target.blur();
+  event.target?.closest?.('button, a')?.blur();
+  if (codeKey) codeKey.classList.add('pressed');
+  const upper = Boolean(event.shiftKey) !== Boolean(event.getModifierState?.('CapsLock'));
+  const shift = physical && /[a-zа-яё]/i.test(physical[0]) ? upper : Boolean(event.shiftKey);
+  const mapped = compactYo ? (upper ? 'Ё' : 'ё') : physical ? physical[Number(shift)] : event.key;
+  const correct = comparableChar(mapped) === comparableChar(target) || (event.code === info?.code && event.key === target);
+  acceptStroke(mapped, correct, codeKey, event.code);
 }
 
-function onKeyUp(e) {
-  const codeKey = findKey(e.code);
+function onKeyUp(event) {
+  const codeKey = findKey(event.code);
   if (codeKey) codeKey.classList.remove('pressed');
 }
 
-function clearPressedKeys() {
+function onNativeInput(event) {
+  if (event.isComposing) return;
+  const chars = Array.from(typingInput.value || event.data || '');
+  typingInput.value = '';
+  if (state.completed || !statsModal.hidden || chars.length !== 1 || !(/^[^\s\p{C}]$/u.test(chars[0]) || chars[0] === ' ') ||
+    (event.inputType && event.inputType !== 'insertText' && event.inputType !== 'insertCompositionText')) return;
+  const char = chars[0];
+  const code = state.charMap[char]?.code;
+  acceptStroke(char, comparableChar(char) === comparableChar(state.chars[state.index]), code ? findKey(code) : null, code);
+}
+
+function pauseTiming() {
+  state.lastStroke = null;
   keyboard.querySelectorAll('.key.pressed').forEach(el => el.classList.remove('pressed'));
 }
+
 
 /* ---------- Тема ---------- */
 
@@ -1929,472 +1407,193 @@ function initTheme() {
   setTheme(saved === 'light' ? 'light' : 'dark');
 }
 
-/* ---------- Панель статистики и разбор ошибок ---------- */
+
+/* ---------- История ---------- */
 
 function renderStatsPanel() {
-  if (!statsBody) return;
-  statsBody.innerHTML = '';
-
   const history = state.history;
-  const totalMs = history.reduce((sum, h) => sum + (h.durationMs || 0), 0);
-  const bestCpm = history.reduce((max, h) => Math.max(max, h.cpm || 0), 0);
-  const avgAcc = history.length
-    ? Math.round(history.reduce((sum, h) => sum + (h.accuracy || 0), 0) / history.length)
-    : 0;
-  const totalErrors = history.reduce((sum, h) => sum + (h.errors || 0), 0);
-
-  /* --- Итоги --- */
   const summary = makeEl('section', 'stats-section');
   summary.appendChild(makeEl('h3', null, 'Итоги'));
   const grid = makeEl('div', 'summary-grid');
+  const total = field => history.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);
+  const best = history.reduce((max, entry) => Math.max(max, Number(entry.cpm) || 0), 0);
   [
-    ['Занятий', String(history.length), ''],
-    ['Общее время', formatDuration(totalMs), ''],
-    ['Лучшая скорость', String(bestCpm), 'зн/мин'],
-    ['Средняя точность', String(avgAcc), '%'],
-    ['Ошибок всего', String(totalErrors), ''],
+    ['Сессий', history.length, ''],
+    ['Время набора', formatDuration(total('durationMs')), ''],
+    ['Лучшая скорость', best, 'симв./мин'],
+    ['Средняя точность', history.length ? Math.round(total('accuracy') / history.length) : '—', '%'],
+    ['Ошибок всего', total('errors'), ''],
   ].forEach(([label, value, unit]) => {
     const card = makeEl('div', 'summary-card');
-    card.appendChild(makeEl('span', 's-label', label));
-    const val = makeEl('span', 's-value', value);
-    if (unit) val.appendChild(makeEl('small', null, unit));
-    card.appendChild(val);
+    const val = makeEl('span', 's-value', String(value));
+    if (unit && value !== '—') val.appendChild(makeEl('small', null, unit));
+    card.append(makeEl('span', 's-label', label), val);
     grid.appendChild(card);
   });
   summary.appendChild(grid);
-  statsBody.appendChild(summary);
 
-  /* --- Проблемные символы, сочетания и слова --- */
-  const problemSection = makeEl('section', 'stats-section');
-  problemSection.appendChild(makeEl('h3', null, 'Что прорабатывать: символы, сочетания и слова'));
-  let anyProblems = false;
-  ['ru', 'en'].forEach(lang => {
-    const chars = getProblemChars(lang, 12);
-    const tokens = getProblemTokens(lang, 24);
-    const bigrams = [...getProblemBigrams(lang).entries()]
-      .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([bg, cnt]) => ({ token: bg, count: cnt }));
-    if (!chars.length && !tokens.length) return;
-    anyProblems = true;
-    const group = makeEl('div', 'problem-group');
-    group.appendChild(makeEl('span', 'problem-lang', lang.toUpperCase()));
-    const body = makeEl('div', 'problem-body');
-
-    const makeChip = (token, count, extraClass, title) => {
-      const chip = makeEl('div', `problem-chip${extraClass ? ' ' + extraClass : ''}`);
-      chip.title = title;
-      chip.appendChild(makeEl('span', 'problem-token', token));
-      chip.appendChild(makeEl('span', 'problem-count', `×${count}`));
-      return chip;
-    };
-
-    const charList = makeEl('div', 'problem-list');
-    chars.forEach(rec => {
-      const shown = rec.ch === ' ' ? 'Пробел' : rec.ch;
-      charList.appendChild(makeChip(shown, rec.count, 'char-chip', `Ошибок на этом символе: ${rec.count}`));
-    });
-    body.appendChild(charList);
-
-    const wordRow = makeEl('div', 'problem-subrow');
-    const wordLabel = makeEl('span', 'problem-sublabel', 'слова и сочетания');
-    const wordList = makeEl('div', 'problem-list');
-    const seen = new Set();
-    bigrams.forEach(rec => {
-      if (seen.has(rec.token)) return;
-      seen.add(rec.token);
-      wordList.appendChild(makeChip(rec.token, rec.count, 'combo-chip', `Ошибок в этом сочетании: ${rec.count}`));
-    });
-    tokens.forEach(rec => {
-      if (seen.has(rec.token)) return;
-      seen.add(rec.token);
-      wordList.appendChild(makeChip(rec.token, rec.count, null, `Ошибок в этом слове: ${rec.count}`));
-    });
-    if (wordList.children.length) {
-      wordRow.appendChild(wordLabel);
-      wordRow.appendChild(wordList);
-      body.appendChild(wordRow);
-    }
-    group.appendChild(body);
-    problemSection.appendChild(group);
-  });
-  if (!anyProblems) {
-    problemSection.appendChild(makeEl('p', 'empty-note',
-      'Пока нет ошибок. Как только ошибётесь в символе или слове — здесь появится, что именно проработать в режиме «Ошибки».'));
-  }
-  problemSection.appendChild(makeEl('p', 'empty-note',
-    'В режиме «Ошибки» собираются слова и фразы с этими символами и сочетаниями — каждое слово встречается один раз за цикл, без повторов.'));
-  statsBody.appendChild(problemSection);
-
-  /* --- Ошибки по пальцам --- */
-  const fingerSection = makeEl('section', 'stats-section');
-  fingerSection.appendChild(makeEl('h3', null, 'Ошибки по пальцам'));
-  const fingerCounts = new Map();
-  state.errorLog.forEach(e => {
-    if (!e || !e.finger) return;
-    fingerCounts.set(e.finger, (fingerCounts.get(e.finger) || 0) + 1);
-  });
-  if (!fingerCounts.size) {
-    fingerSection.appendChild(makeEl('p', 'empty-note', 'Данных пока нет.'));
-  } else {
-    const rows = makeEl('div', 'finger-rows');
-    const maxCount = Math.max(...fingerCounts.values());
-    [...fingerCounts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .forEach(([finger, count]) => {
-        const f = FINGERS[finger] || { color: '#94a3b8', short: finger, full: finger };
-        const row = makeEl('div', 'finger-row');
-        setFingerVars(row, finger);
-        row.title = `${f.full}: ошибок ${count}`;
-        row.appendChild(makeEl('span', 'f-dot'));
-        row.appendChild(makeEl('span', 'f-name', f.short));
-        const track = makeEl('span', 'f-track');
-        const fill = makeEl('span', 'f-fill');
-        fill.style.width = `${Math.max(6, Math.round((count / maxCount) * 100))}%`;
-        track.appendChild(fill);
-        row.appendChild(track);
-        row.appendChild(makeEl('span', 'f-count', String(count)));
-        rows.appendChild(row);
-      });
-    fingerSection.appendChild(rows);
-  }
-  statsBody.appendChild(fingerSection);
-
-  /* --- История занятий --- */
-  const historySection = makeEl('section', 'stats-section');
-  historySection.appendChild(makeEl('h3', null, 'Последние занятия'));
+  const latest = makeEl('section', 'stats-section');
+  latest.appendChild(makeEl('h3', null, 'Последние сессии'));
   if (!history.length) {
-    historySection.appendChild(makeEl('p', 'empty-note', 'Завершите хотя бы одно задание — оно появится здесь.'));
+    latest.appendChild(makeEl('p', 'empty-note', 'Завершите первое задание, чтобы увидеть результаты.'));
   } else {
     const wrap = makeEl('div', 'table-wrap');
     const table = makeEl('table', 'history-table');
-    const thead = document.createElement('thead');
-    const headRow = document.createElement('tr');
-    ['Когда', 'Язык', 'Режим', 'Время', 'Скорость', 'Точность', 'Ошибки'].forEach((title, i) => {
-      const th = makeEl('th', i >= 3 ? 'num' : null, title);
-      headRow.appendChild(th);
+    const head = document.createElement('thead');
+    const header = document.createElement('tr');
+    ['Когда', 'Язык', 'Сессия', 'Время', 'Симв./мин', 'Попыток/мин', 'Ритмичность', 'Точность', 'Ошибки'].forEach((label, i) => {
+      const cell = makeEl('th', i >= 3 ? 'num' : null, label);
+      cell.scope = 'col';
+      header.appendChild(cell);
     });
-    thead.appendChild(headRow);
-    table.appendChild(thead);
-    const tbody = document.createElement('tbody');
-    history.slice().reverse().slice(0, 15).forEach(h => {
-      const tr = document.createElement('tr');
-      tr.appendChild(makeEl('td', 'muted', formatDateTime(h.t)));
-      tr.appendChild(makeEl('td', null, (h.lang || '').toUpperCase()));
-      const topicSuffix = h.topic && (h.mode === 'text' || h.mode === 'words')
-        ? ` · ${topicLabel(h.topic, h.lang || 'ru')}` : '';
-      tr.appendChild(makeEl('td', null, `${modeName(h.mode, h.lang)}${topicSuffix}`));
-      tr.appendChild(makeEl('td', 'num', formatDuration(h.durationMs)));
-      tr.appendChild(makeEl('td', 'num', `${h.cpm || 0} зн/мин`));
-      tr.appendChild(makeEl('td', 'num', `${h.accuracy || 0}%`));
-      tr.appendChild(makeEl('td', `num${(h.errors || 0) > 0 ? ' err-nonzero' : ''}`, String(h.errors || 0)));
-      tbody.appendChild(tr);
+    head.appendChild(header);
+    const body = document.createElement('tbody');
+    history.slice(-15).reverse().forEach(entry => {
+      const row = document.createElement('tr');
+      [formatDateTime(entry.t), String(entry.lang || '').toUpperCase(), recordLabel(entry),
+        formatDuration(entry.durationMs), entry.cpm, entry.tempo, entry.rhythm,
+        entry.accuracy == null ? null : entry.accuracy + '%', entry.errors]
+        .forEach((value, i) => row.appendChild(makeEl('td', i >= 3 ? 'num' : null, String(value ?? '—'))));
+      body.appendChild(row);
     });
-    table.appendChild(tbody);
+    table.append(head, body);
     wrap.appendChild(table);
-    historySection.appendChild(wrap);
+    latest.appendChild(wrap);
   }
-  statsBody.appendChild(historySection);
 
-  /* --- Журнал ошибок --- */
-  const logSection = makeEl('section', 'stats-section');
-  logSection.appendChild(makeEl('h3', null, 'Журнал ошибок'));
-  const recentErrors = state.errorLog.slice().reverse().slice(0, 30);
-  if (!recentErrors.length) {
-    logSection.appendChild(makeEl('p', 'empty-note', 'Журнал пуст — ни одной ошибки. Отличный результат!'));
+  const log = makeEl('section', 'stats-section');
+  log.appendChild(makeEl('h3', null, 'Журнал ошибок'));
+  if (!state.errorLog.length) {
+    log.appendChild(makeEl('p', 'empty-note', 'В завершённых сессиях ещё нет ошибок.'));
   } else {
     const list = makeEl('div', 'error-log');
-    recentErrors.forEach(e => {
+    state.errorLog.slice(-30).reverse().forEach(entry => {
       const row = makeEl('div', 'error-row');
-      const exp = makeEl('span');
-      exp.appendChild(makeEl('span', 'err-detail', 'нужна '));
-      exp.appendChild(makeEl('span', 'err-expected', `«${displayChar(e.expected)}»`));
-      row.appendChild(exp);
-      row.appendChild(makeEl('span', 'err-detail', 'нажата'));
-      row.appendChild(makeEl('span', 'err-pressed', `«${displayChar(e.pressed)}»`));
-      if (e.finger && FINGERS[e.finger]) {
-        row.appendChild(makeEl('span', 'err-detail', `· нужен ${FINGERS[e.finger].full}`));
-      }
-      if (e.pressedFinger && e.pressedFinger !== e.finger && FINGERS[e.pressedFinger]) {
-        row.appendChild(makeEl('span', 'err-detail', `· нажат ${FINGERS[e.pressedFinger].full}`));
-      }
-      row.appendChild(makeEl('span', 'err-meta',
-        `${(e.lang || '').toUpperCase()} · ${modeName(e.mode, e.lang)} · ${formatClock(e.t)}`));
+      row.append(makeEl('span', 'err-detail', 'Нужно было'), makeEl('span', 'err-expected', '«' + displayChar(entry.expected) + '»'),
+        makeEl('span', 'err-detail', 'нажато'), makeEl('span', 'err-pressed', '«' + displayChar(entry.pressed) + '»'));
+      const finger = FINGERS[entry.finger];
+      if (finger) row.appendChild(makeEl('span', 'err-detail', '· ' + finger.full));
+      row.appendChild(makeEl('span', 'err-meta', String(entry.lang || '').toUpperCase() + ' · ' + recordLabel(entry) + ' · ' + formatClock(entry.t)));
       list.appendChild(row);
     });
-    logSection.appendChild(list);
+    log.appendChild(list);
   }
-  statsBody.appendChild(logSection);
+  statsBody.replaceChildren(summary, latest, log);
 }
 
 function openStats() {
-  if (!statsModal) return;
-  statsModal.hidden = false;
+  pauseTiming();
   renderStatsPanel();
+  statsModal.hidden = false;
+  statsClose.focus();
 }
 
 function closeStats() {
-  if (!statsModal) return;
   statsModal.hidden = true;
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
+  statsToggle.focus();
 }
 
 function clearStats() {
   state.history = [];
   state.errorLog = [];
-  saveHistory();
-  saveErrorLog();
+  saveJson(HISTORY_KEY, state.history);
+  saveJson(ERRORLOG_KEY, state.errorLog);
   renderStatsPanel();
 }
 
-function startDrillFromStats() {
-  closeStats();
-  if (!collectDrillCandidates(state.lang).length) {
-    // Переключаемся на язык, где есть ошибки (самый свежий по журналу)
-    let bestLang = null;
-    let bestTime = -1;
-    state.errorLog.forEach(e => {
-      if (e && e.lang && (e.t || 0) >= bestTime) {
-        bestTime = e.t || 0;
-        bestLang = e.lang;
-      }
-    });
-    if (bestLang && bestLang !== state.lang) setLang(bestLang);
-  }
-  setMode('drill');
-  startLesson(false);
-}
+/* ---------- Управление ---------- */
 
-/* ---------- Переключатели ---------- */
-
-function textModeName(lang) {
-  if (lang === 'ru') return 'Текст';
-  const code = state.topic === 'dev' ? EN_CODE_SNIPPETS : topicCode(state.topic);
-  return code.length ? 'Код' : 'Текст';
-}
-
-function lessonTitleText(lang, mode) {
-  const topic = topicLabel(state.topic, lang);
-  if (mode === 'text') {
-    const base = textModeName(lang);
-    return topic ? `${base} · ${topic}` : base;
-  }
-  if (mode === 'words') {
-    const base = MODE_TITLES[lang].words;
-    return topic ? `${base} · ${topic}` : base;
-  }
-  return MODE_TITLES[lang][mode] || mode;
-}
-
-function updateModeLabels() {
-  const textModeBtn = modeSwitch.querySelector('button[data-mode="text"]');
-  if (textModeBtn) textModeBtn.textContent = textModeName(state.lang);
-}
-
-function buildTopicSwitch() {
-  if (!topicSwitch) return;
-  topicSwitch.innerHTML = '';
-  topicList().forEach(t => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.topic = t.id;
-    btn.textContent = t[state.lang] || t.ru;
-    btn.classList.toggle('active', t.id === state.topic);
-    btn.addEventListener('click', () => {
-      if (t.id === state.topic) return;
-      setTopic(t.id);
-      startLesson(false);
-      btn.blur();
-    });
-    topicSwitch.appendChild(btn);
-  });
-}
-
-function updateTopicLabels() {
-  if (topicSwitch) {
-    topicSwitch.querySelectorAll('button[data-topic]').forEach(btn => {
-      const t = topicList().find(x => x.id === btn.dataset.topic);
-      if (t) btn.textContent = t[state.lang] || t.ru;
-    });
-  }
-  if (topicLabelEl) topicLabelEl.textContent = state.lang === 'ru' ? 'Тема' : 'Topic';
-}
-
-function initTopic() {
-  let saved = null;
-  try {
-    saved = window.localStorage.getItem(TOPIC_KEY);
-  } catch (_) {
-    saved = null;
-  }
-  if (saved && topicList().some(t => t.id === saved)) state.topic = saved;
-  buildTopicSwitch();
-  updateTopicLabels();
-}
-
-function setTopic(topic) {
-  if (!topicList().some(t => t.id === topic) || topic === state.topic) return;
-  state.topic = topic;
-  if (topicSwitch) {
-    topicSwitch.querySelectorAll('button[data-topic]').forEach(b => {
-      b.classList.toggle('active', b.dataset.topic === topic);
-    });
-  }
-  try {
-    window.localStorage.setItem(TOPIC_KEY, topic);
-  } catch (_) {
-    /* localStorage может быть недоступен на file:// */
-  }
-  updateTopicLabels();
-  updateModeLabels();
-}
-
-function setLang(lang) {
-  if (lang === state.lang) return;
-  state.lang = lang;
-  langSwitch.querySelectorAll('button[data-lang]').forEach(b => {
-    b.classList.toggle('active', b.dataset.lang === lang);
-  });
-  updateModeLabels();
-  updateTopicLabels();
-  renderKeyboard();
-}
-
-function initLayout() {
-  let saved = null;
-  try {
-    saved = window.localStorage.getItem(LAYOUT_KEY);
-  } catch (_) {
-    saved = null;
-  }
-  if (saved && KEYBOARD_LAYOUTS[saved]) state.layout = saved;
-  if (layoutSwitch) {
-    layoutSwitch.querySelectorAll('button[data-layout]').forEach(b => {
-      b.classList.toggle('active', b.dataset.layout === state.layout);
-    });
-  }
-}
-
-function setLayout(layout) {
-  if (!KEYBOARD_LAYOUTS[layout] || layout === state.layout) return;
-  state.layout = layout;
-  if (layoutSwitch) {
-    layoutSwitch.querySelectorAll('button[data-layout]').forEach(b => {
-      b.classList.toggle('active', b.dataset.layout === layout);
-    });
-  }
-  try {
-    window.localStorage.setItem(LAYOUT_KEY, layout);
-  } catch (_) {
-    /* localStorage может быть недоступен на file:// */
-  }
-  renderKeyboard();
-  updateHint();
-}
-
-function setMode(mode) {
-  if (mode === state.mode) return;
-  state.mode = mode;
-  modeSwitch.querySelectorAll('button[data-mode]').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === mode);
+function updateSelector(control, field, value) {
+  control.querySelectorAll('button[data-' + field + ']').forEach(button => {
+    const selected = button.dataset[field] === value;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
   });
 }
 
 function bindControls() {
-  langSwitch.querySelectorAll('button[data-lang]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const lang = btn.dataset.lang;
+  [[capitalsToggle, 'capitals'], [punctuationToggle, 'punctuation']].forEach(([toggle, option]) => {
+    toggle.checked = state.format[option];
+    toggle.addEventListener('change', () => {
+      state.format[option] = toggle.checked;
+      saveJson(FORMAT_KEY, state.format);
+      if (!state.completed && state.attempts === 0) startSession();
+      else updateSettingsNotice();
+    });
+  });
+  langSwitch.querySelectorAll('button[data-lang]').forEach(button => {
+    button.addEventListener('click', () => {
+      const lang = button.dataset.lang;
       if (lang === state.lang) return;
-      setLang(lang);
-      startLesson(false);
-      btn.blur();
+      state.lang = lang;
+      saveJson(LANGUAGE_KEY, lang);
+      updateSelector(langSwitch, 'lang', lang);
+      renderKeyboard();
+      startSession();
+      button.blur();
     });
   });
-
-  modeSwitch.querySelectorAll('button[data-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.mode;
-      if (mode === state.mode) return;
-      setMode(mode);
-      startLesson(false);
-      btn.blur();
+  layoutSwitch.querySelectorAll('button[data-layout]').forEach(button => {
+    button.addEventListener('click', () => {
+      const layout = button.dataset.layout;
+      if (layout === state.layout) return;
+      state.layout = layout;
+      try { window.localStorage.setItem(LAYOUT_KEY, layout); } catch (_) { /* локальное хранилище недоступно */ }
+      updateSelector(layoutSwitch, 'layout', layout);
+      renderKeyboard();
+      updateHint();
+      button.blur();
     });
   });
-
-  if (layoutSwitch) {
-    layoutSwitch.querySelectorAll('button[data-layout]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setLayout(btn.dataset.layout);
-        btn.blur();
-      });
-    });
-  }
-
+  nextBtn.addEventListener('click', nextSession);
+  findErrorBtn.addEventListener('click', () => showNextIssue());
   restartBtn.addEventListener('click', () => {
-    startLesson(true);
+    if (!state.completed) startSession(true);
     restartBtn.blur();
   });
-
-  nextBtn.addEventListener('click', () => {
-    startLesson(false);
-    nextBtn.blur();
-  });
-
   themeToggle.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    try {
-      window.localStorage.setItem('thinktype-theme', next);
-    } catch (_) {
-      /* localStorage can be unavailable on file:// */
-    }
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(theme);
+    try { window.localStorage.setItem('thinktype-theme', theme); } catch (_) { /* локальное хранилище недоступно */ }
     themeToggle.blur();
   });
-
-  if (statsToggle) {
-    statsToggle.addEventListener('click', () => {
-      openStats();
-      statsToggle.blur();
-    });
-  }
-  if (statsClose) statsClose.addEventListener('click', closeStats);
-  if (statsModal) {
-    statsModal.addEventListener('click', e => {
-      if (e.target === statsModal) closeStats();
-    });
-  }
-  if (clearStatsBtn) {
-    clearStatsBtn.addEventListener('click', () => {
-      clearStats();
-      clearStatsBtn.blur();
-    });
-  }
-  if (drillFromStatsBtn) {
-    drillFromStatsBtn.addEventListener('click', () => {
-      startDrillFromStats();
-    });
-  }
+  statsToggle.addEventListener('click', openStats);
+  statsClose.addEventListener('click', closeStats);
+  statsModal.addEventListener('click', event => {
+    if (event.target === statsModal) closeStats();
+  });
+  clearStatsBtn.addEventListener('click', clearStats);
+  textDisplay.addEventListener('click', () => {
+    if (!state.completed) typingInput.focus({ preventScroll: true });
+  });
+  window.addEventListener('resize', fitExercise);
+  if (window.ResizeObserver) new window.ResizeObserver(fitExercise).observe(textDisplay);
+  typingInput.addEventListener('input', onNativeInput);
+  typingInput.addEventListener('paste', event => event.preventDefault());
+  typingInput.addEventListener('drop', event => event.preventDefault());
 }
-
-/* ---------- Старт ---------- */
 
 function init() {
   initTheme();
   loadStoredData();
-  initLayout();
-  initTopic();
-  if (statsModal) statsModal.hidden = true;
+  try {
+    const layout = window.localStorage.getItem(LAYOUT_KEY);
+    if (Object.hasOwn(KEYBOARD_LAYOUTS, layout)) state.layout = layout;
+  } catch (_) { /* локальное хранилище недоступно */ }
+  updateSelector(langSwitch, 'lang', state.lang);
+  updateSelector(layoutSwitch, 'layout', state.layout);
+  statsModal.hidden = true;
   buildHands();
   buildLegend();
-  updateModeLabels();
   renderKeyboard();
   bindControls();
-
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('blur', clearPressedKeys);
-
-  startLesson(false);
+  window.addEventListener('blur', pauseTiming);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseTiming();
+  });
+  startSession();
 }
 
 init();
