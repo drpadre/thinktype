@@ -104,6 +104,10 @@ class Element extends Target {
     element.parentNode = this;
     return element;
   }
+  removeChild(element) {
+    this.children.splice(this.children.indexOf(element), 1);
+    element.parentNode = null;
+  }
   replaceChildren(...elements) {
     for (const child of this.children) child.parentNode = null;
     this.children = [];
@@ -201,6 +205,7 @@ function createTrainer({ storage = new Map(), passages = { ru: 'аб ба', en: 
     time = end;
   }
   const calls = [];
+  const adaptiveTargets = [];
   Object.assign(window, {
     document,
     performance: { now: () => time },
@@ -208,6 +213,7 @@ function createTrainer({ storage = new Map(), passages = { ru: 'аб ба', en: 
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, String(value)),
+      removeItem: key => storage.delete(key),
     },
     setInterval: () => ++timer,
     clearInterval() {},
@@ -219,14 +225,17 @@ function createTrainer({ storage = new Map(), passages = { ru: 'аб ба', en: 
   });
   window.window = window;
   const context = vm.createContext({ window, ...window });
+  vm.runInContext(source('profile.js'), context, { filename: 'profile.js' });
+  vm.runInContext(source('statistics.js'), context, { filename: 'statistics.js' });
   if (rng) vm.runInContext(source('content.js'), context, { filename: 'content.js' });
   const generate = window.THINKTYPE_CONTENT?.generateText;
   const settings = [];
   window.THINKTYPE_CONTENT = {
-    generateText(lang, { focus, wordCount, capitals, punctuation }) {
+    generateText(lang, { focus, wordCount, capitals, punctuation, adaptive }) {
+      adaptiveTargets.push([...adaptive]);
       calls.push({ lang, focus: focus == null ? null : { ...focus } });
       settings.push({ capitals, punctuation });
-      return generate ? generate(lang, { wordCount, focus, rng, capitals, punctuation }) : passages[lang];
+      return generate ? generate(lang, { wordCount, focus, rng, capitals, punctuation, adaptive }) : passages[lang];
     },
   };
   vm.runInContext(source('app.js'), context, { filename: 'app.js' });
@@ -243,7 +252,18 @@ function createTrainer({ storage = new Map(), passages = { ru: 'аб ба', en: 
     target.dispatch('keyup', { key, code, shiftKey: false, ...extra });
   }
   return {
-    element, selector, stroke, calls, settings, advance,
+    element, selector, stroke, calls, settings, advance, adaptiveTargets,
+    async importData(data, confirm = true) {
+      window.confirm = () => confirm;
+      const input = element('profileFile');
+      input.files = [{ size: 100, text: async () => JSON.stringify(data) }];
+      await input.listeners.get('change')[0]();
+    },
+    select(id, value) {
+      const field = element(id);
+      field.value = String(value);
+      field.dispatch('change');
+    },
     resize(width) {
       element('textDisplay').clientWidth = width;
       window.dispatch('resize');
@@ -387,6 +407,275 @@ test('history distinguishes completed characters from all attempts per minute', 
   const table = app.selector('.history-table');
   assert.deepEqual(table.querySelectorAll('th').slice(4, 6).map(cell => cell.textContent), ['Симв./мин', 'Попыток/мин']);
   assert.deepEqual(table.querySelectorAll('td').slice(4, 6).map(cell => cell.textContent), ['200', '240']);
+});
+
+test('a timed lesson advances lines, pauses the deadline and reviews all mistakes once', () => {
+  const storage = new Map();
+  const app = createTrainer({ storage, passages: { ru: 'аб' } });
+  app.select('modeSelect', 1);
+  app.advance(70000);
+  assert.equal(app.value('time'), '01:00');
+  app.type('xxаб');
+  assert.equal(app.current(), 'а');
+  assert.equal(app.value('errors'), '1 ошибка');
+  assert.equal(storage.has('thinktype-history'), false);
+  app.click('#statsToggle');
+  app.advance(61000);
+  app.click('#statsClose');
+  assert.equal(app.element('sessionResult').hidden, true);
+  app.click('#pauseBtn');
+  app.type('аx');
+  app.advance(60000);
+  assert.equal(app.value('progressLabel'), '100%');
+  const rows = JSON.parse(storage.get('thinktype-history'));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].durationMs, 60000);
+  assert.equal(rows[0].chars, 3);
+  assert.equal(rows[0].accuracy, 50);
+  assert.deepEqual(rows[0].trace.misses, [0, 3]);
+  assert.equal(rows[0].trace.gaps[2], 0);
+  assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[0, 'а', '2']]);
+  app.click('#findErrorBtn');
+  assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[1, 'б', '1']]);
+  app.click('#findErrorBtn');
+  assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[0, 'а', '2']]);
+  app.click('#nextBtn');
+  assert.deepEqual(app.calls.at(-1).focus, { а: 1, б: 1 });
+  assert.equal(app.element('modeSelect').hidden, true);
+  app.type('аб');
+  app.click('#nextBtn');
+  assert.equal(app.value('time'), '01:00');
+});
+
+test('timed restart cancels the old deadline and early finish saves only active time', () => {
+  const storage = new Map();
+  const app = createTrainer({ storage });
+  app.select('modeSelect', 3);
+  app.type('аб');
+  app.click('#restartBtn');
+  app.advance(200000);
+  assert.equal(app.value('time'), '03:00');
+  assert.equal(app.element('rhythmStrip').children.length, 0);
+  app.type('аб');
+  app.click('#pauseBtn');
+  app.advance(200000);
+  app.click('#finishBtn');
+  const [row] = JSON.parse(storage.get('thinktype-history'));
+  assert.equal(row.durationMs, 300);
+  assert.equal(row.chars, 2);
+  assert.equal(app.value('progressLabel'), '0%');
+  assert.match(app.value('lessonHint'), /Завершено досрочно/);
+});
+
+test('adaptive combinations survive a reload and remain separate from immediate review and English', () => {
+  const storage = new Map();
+  const app = createTrainer({ storage, passages: { ru: 'аб аб аб' } });
+  app.type('аxб аxб аxб');
+  assert.match(app.value('sessionInsight'), /аб/);
+  app.click('#nextBtn');
+  assert.deepEqual(app.adaptiveTargets.at(-1), []);
+  app.type('аб аб аб');
+  const next = createTrainer({ storage });
+  assert.ok(next.adaptiveTargets[0].includes('аб'));
+  next.click('#statsToggle');
+  next.setCheckbox('adaptiveToggle', false);
+  assert.deepEqual(next.adaptiveTargets.at(-1), []);
+  assert.deepEqual(createTrainer({ storage }).adaptiveTargets[0], []);
+  next.setCheckbox('adaptiveToggle', true);
+  assert.ok(next.adaptiveTargets.at(-1).includes('аб'));
+  next.click('#statsClose');
+  next.click('button[data-lang="en"]');
+  assert.deepEqual(next.adaptiveTargets.at(-1), []);
+});
+
+function getProfile() {
+  const context = vm.createContext({ window: {} });
+  vm.runInContext(source('profile.js'), context);
+  return context.window.ThinkTypeProfile;
+}
+
+test('profile isolates the final transition, ignores breaks and avoids targeting isolated slips', () => {
+  const profile = getProfile();
+  const text = 'Абра абра,абраабра';
+  const gaps = [...text].map((ch, i) => i === 0 || i === 14 ? 0 : ch === 'р' ? 500 : 100);
+  const result = profile.analyze([{ lang: 'ru', trace: { text, gaps, misses: [1] } }], 'ru');
+  assert.equal(result.samples.get('абра').count, 4);
+  assert.equal(result.samples.get('абра').ms, 100);
+  assert.equal(result.samples.get('абр').ms, 500);
+  assert.equal(result.samples.has('аа'), false);
+  assert.equal(result.samples.get('аб').accuracy, 75);
+  assert.equal(result.samples.get('аб').score, 0);
+  assert.ok(result.targets.includes('р'));
+  assert.ok(result.targets.includes('бр') || result.targets.includes('абр'));
+  assert.equal(result.targets.filter(key => key.endsWith('бр')).length, 1);
+});
+
+test('traces have independent per-language limits while older chart summaries are retained', () => {
+  const profile = getProfile();
+  const history = Array.from({ length: 51 }, (_, i) => ({ lang: 'en', cpm: i, trace: { text: 'a' } }));
+  history.push({ lang: 'ru', trace: { text: 'а'.repeat(50000) } }, { lang: 'ru', trace: { text: 'б'.repeat(50000) } });
+  const rows = profile.trimHistory(history);
+  assert.equal(rows.length, 53);
+  assert.equal(rows[0].cpm, 0);
+  assert.ok(!rows[0].trace && rows[1].trace);
+  assert.ok(!rows[51].trace && rows[52].trace);
+  assert.equal(profile.trimHistory(Array.from({ length: 10001 }, (_, t) => ({ t })))[0].t, 1);
+});
+
+test('rhythm strip keeps the latest 48 intervals and a timed speed includes idle seconds', () => {
+  const app = createTrainer({ passages: { ru: 'а'.repeat(60) }, reducedMotion: true });
+  app.select('modeSelect', 10);
+  app.type('а'.repeat(55));
+  app.stroke('x', { elapsed: 600 });
+  const beats = app.element('rhythmStrip').children;
+  assert.equal(beats.length, 48);
+  assert.ok(beats.at(-1).classList.contains('missed'));
+  assert.equal(beats.at(-1).title, '600 мс');
+  const speed = Number(app.value('cpm'));
+  app.advance(6000);
+  assert.ok(Number(app.value('cpm')) < speed);
+  assert.equal(app.value('time'), '09:38');
+  app.advance(600000);
+  assert.equal(app.value('time'), '10:00');
+  assert.equal(app.value('cpm'), '6');
+});
+
+test('chart filters use language, period and available metrics, and average the last five samples', () => {
+  const t = Date.now();
+  const rows = [100, 110, 120, 130, 140, 150].map(cpm => ({ t, lang: 'ru', cpm, rhythm: null }));
+  rows.unshift({ t: t - 9 * 86400000, lang: 'ru', cpm: 50, rhythm: 90 });
+  rows.push({ t, lang: 'en', cpm: 400, durationMs: 13000 });
+  const app = createTrainer({ storage: new Map([['thinktype-history', JSON.stringify(rows)]]) });
+  app.click('#statsToggle');
+  app.click('[data-view="progress"]');
+  app.select('chartPeriod', 7);
+  assert.equal(app.selector('.observed').textContent, 'Сессии: 6');
+  assert.equal(app.selector('.smoothed').textContent, 'Среднее за 5: 130');
+  app.select('chartMetric', 'rhythm');
+  assert.match(app.value('statsBody'), /Нет измерений/);
+  app.select('chartPeriod', 30);
+  assert.equal(app.selector('.smoothed').textContent, 'Среднее за 1: 90');
+  app.select('statsLanguage', 'en');
+  app.select('chartMetric', 'durationMs');
+  assert.equal(app.selector('.smoothed').textContent, 'Среднее за 1: 13');
+});
+
+test('keyboard grades and sequence filters use first attempts, not repeated corrections', () => {
+  const app = createTrainer({ passages: { ru: 'абв абв абв' } });
+  app.type('аxxбв аxбв абв');
+  app.click('#statsToggle');
+  app.click('[data-view="keyboard"]');
+  const key = () => app.selector('.heat-board').querySelector('[data-code="Comma"]');
+  assert.ok(key().classList.contains('poor'));
+  key().dispatch('click');
+  assert.match(app.selector('.heat-detail').textContent, /ошибок: 2 из 3/);
+  app.select('heatMetric', 'speed');
+  assert.ok(key().classList.contains('good'));
+  app.click('[data-view="sequences"]');
+  app.select('sequenceSize', 3);
+  assert.equal(app.selector('.history-table').querySelector('td').textContent, 'абв');
+  app.select('sequenceSize', 4);
+  assert.match(app.value('statsBody'), /Пока нет сочетаний/);
+  assert.match(app.value('statsBody'), /Частые замены/);
+});
+
+test('observations compare only complete sessions of the same type, language and duration', () => {
+  const profile = getProfile();
+  const summary = { phase: 'training', lang: 'ru', cpm: 200, durationMs: 60000, minutes: 1 };
+  const history = [summary, summary, summary, ...[
+    { phase: 'review' }, { lang: 'en' }, { minutes: 0 }, { durationMs: 1000 },
+  ].map(change => ({ ...summary, cpm: 800, ...change }))];
+  const hands = new Map([['l', { timed: 10, total: 2000 }], ['r', { timed: 9, total: 2700 }]]);
+  const observe = durationMs => profile.insight({ ...summary, cpm: 250, durationMs }, history, profile.analyze([], 'ru'), hands);
+  assert.match(observe(60000), /[+]50 симв.*3 занятия/);
+  assert.match(observe(60000), /левой руки: 200 мс, правой: 300 мс/);
+  assert.doesNotMatch(observe(2000), /Скорость/);
+});
+
+function backup() {
+  const legacy = { t: 1, lang: 'ru', mode: 'words', chars: 10, errors: 0, durationMs: 3000, cpm: 200, accuracy: 100 };
+  return {
+    app: 'ThinkType', version: 1, lang: 'en', layout: 'mac', theme: 'light', minutes: 3, adaptive: false,
+    format: { capitals: false, punctuation: true }, cycle: { en: { phase: 'review', focus: { a: 1 } } },
+    history: [legacy, { t: 2, lang: 'en', phase: 'training', chars: 2, durationMs: 500, cpm: 240, errors: 1,
+      accuracy: 50, trace: { text: 'ab', gaps: [0, 300], misses: [0] } }],
+    errorLog: [{ t: 2, lang: 'en', expected: 'a', pressed: 'b' }],
+  };
+}
+
+test('import validates the profile before replacement and restores legacy history and the review cycle', async () => {
+  const storage = new Map();
+  const app = createTrainer({ storage });
+  app.type('аб ба');
+  app.click('#statsToggle');
+  const original = new Map(storage);
+  for (const invalidate of [
+    data => { data.version = 2; }, data => { data.layout = 'unknown'; },
+    data => { data.cycle.en.focus = []; }, data => { data.history[1].trace.gaps = [0]; },
+    data => { data.history[1].trace.misses = [2]; }, data => { data.history[1].trace.text = 'аб'; },
+    data => { data.history[1].phase = 'invalid'; }, data => { data.minutes = -1; },
+  ]) {
+    const data = backup();
+    invalidate(data);
+    await app.importData(data);
+    assert.match(app.value('profileStatus'), /Не удалось прочитать/);
+    assert.deepEqual(storage, original);
+  }
+  await app.importData(backup(), false);
+  assert.deepEqual(storage, original);
+  await app.importData(backup());
+  assert.match(app.value('profileStatus'), /восстановлен/);
+  assert.deepEqual(JSON.parse(storage.get('thinktype-history')), backup().history);
+  assert.equal(storage.get('thinktype-theme'), 'light');
+  const reopened = createTrainer({ storage });
+  assert.deepEqual(reopened.calls[0], { lang: 'en', focus: { a: 1 } });
+  assert.equal(reopened.element('adaptiveToggle').checked, false);
+  assert.equal(reopened.element('capitalsToggle').checked, false);
+  assert.equal(reopened.element('modeSelect').value, '3');
+});
+
+test('failed import rolls back writes, and storage errors during training leave results available', async () => {
+  const storage = new Map([['thinktype-history', '[]']]);
+  const original = new Map(storage);
+  let fail = 'thinktype-format';
+  storage.set = (key, value) => {
+    if (key === fail) throw new Error('Quota exceeded');
+    Map.prototype.set.call(storage, key, value);
+  };
+  const app = createTrainer({ storage });
+  app.click('#statsToggle');
+  await app.importData(backup());
+  assert.match(app.value('profileStatus'), /Не удалось записать/);
+  assert.deepEqual([...storage], [...original]);
+  app.click('#statsClose');
+  fail = 'thinktype-history';
+  app.type('аб ба');
+  assert.equal(app.element('storageNotice').hidden, false);
+  app.click('#statsToggle');
+  assert.match(app.value('statsBody'), /Сессий1/);
+});
+
+test('generation emphasizes requested letter sequences without replacing the whole passage', () => {
+  const context = vm.createContext({ window: {} });
+  vm.runInContext(source('content.js'), context);
+  for (const [lang, target] of [['ru', 'тель'], ['en', 'str']]) {
+    const text = context.window.THINKTYPE_CONTENT.generateText(lang, { rng: random(405), adaptive: [target] });
+    const words = text.toLowerCase().split(' ');
+    const hits = words.filter(word => word.includes(target)).length;
+    assert.ok(hits >= 3 && hits < words.length / 2, text);
+  }
+});
+
+test('an optional adaptive target does not leave a large gap at the end of a narrow line', () => {
+  const passages = { ru: 'аб аб аб' };
+  const app = createTrainer({ passages, width: 144 });
+  app.type('аxб аxб аxб');
+  app.click('#nextBtn');
+  app.type('аб аб аб');
+  passages.ru = 'бвбвб вввв аб';
+  app.click('#nextBtn');
+  assert.ok(app.adaptiveTargets.at(-1).includes('аб'));
+  assert.equal(app.passage(), 'бвбвб вввв');
 });
 
 test('a narrow exercise ends on a complete word without moving the text or hiding a suffix', () => {

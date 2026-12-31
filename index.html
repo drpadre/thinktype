@@ -52,6 +52,7 @@
     </header>
 
     <main>
+      <p class="storage-notice" id="storageNotice" role="status" hidden>Браузер не сохранил изменения. Экспортируйте профиль в JSON до закрытия страницы.</p>
       <section class="stats-bar" aria-label="Показатели сессии">
         <div class="stat">
           <span class="stat-label" title="Сколько символов пройдено за минуту активного набора">Скорость</span>
@@ -72,6 +73,13 @@
           <div class="lesson-heading">
             <span class="session-phase" id="sessionPhase">Тренировка</span>
             <h2 class="lesson-title" id="lessonTitle">Русские псевдослова</h2>
+            <select id="modeSelect" class="compact-select" aria-label="Длительность тренировки">
+              <option value="0">Одна строка</option>
+              <option value="1">1 мин</option>
+              <option value="3">3 мин</option>
+              <option value="5">5 мин</option>
+              <option value="10">10 мин</option>
+            </select>
           </div>
           <div class="progress-wrap">
             <span class="session-time" id="time" role="timer" aria-label="Время сессии">00:00</span>
@@ -84,15 +92,19 @@
         <p class="lesson-hint" id="lessonHint">Набирайте текст по подсветке. После ошибки нажмите нужную клавишу.</p>
         <p class="lesson-hint settings-notice" id="settingsNotice" role="status" hidden>Настройки применятся к следующему тексту.</p>
         <div class="text-display" id="textDisplay" lang="ru" tabindex="0" role="region" aria-label="Текст задания"></div>
+        <div id="rhythmStrip" class="rhythm-strip" role="img" aria-label="Интервалы последних нажатий"></div>
         <input class="typing-input" id="typingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поле для набора текста" aria-describedby="lessonHint textDisplay" placeholder="Коснитесь, чтобы печатать" />
         <section class="session-result" id="sessionResult" aria-labelledby="resultTitle" aria-live="polite" hidden>
           <h3 id="resultTitle">Сессия завершена</h3>
+          <p id="sessionInsight"></p>
           <p id="resultSummary"></p>
           <button type="button" class="btn btn-ghost" id="findErrorBtn" hidden>Показать ошибку</button>
         </section>
         <div class="typing-footer">
           <span class="status-msg" id="statusMsg" role="status"></span>
           <div class="typing-actions">
+            <button type="button" class="btn btn-ghost" id="pauseBtn" hidden>Пауза</button>
+            <button type="button" class="btn btn-ghost" id="finishBtn" hidden>Завершить</button>
             <button type="button" class="btn btn-ghost" id="restartBtn" title="Начать задание заново">
               <span aria-hidden="true">↻</span> Заново
             </button>
@@ -149,14 +161,52 @@
         </div>
         <button type="button" class="icon-btn" id="statsClose" aria-label="Закрыть" title="Закрыть (Esc)">✕</button>
       </div>
+      <div class="stats-nav">
+        <div class="segmented" id="statsTabs" role="group" aria-label="Раздел статистики">
+          <button type="button" data-view="overview">Обзор</button>
+          <button type="button" data-view="progress">Прогресс</button>
+          <button type="button" data-view="keyboard">Клавиши</button>
+          <button type="button" data-view="sequences">Сочетания</button>
+        </div>
+        <label class="text-option" title="Учитывать сложные буквы и сочетания в новых тренировках">
+          <input id="adaptiveToggle" type="checkbox" checked />Адаптивные задания
+        </label>
+      </div>
+      <div class="stats-filters" id="statsFilters" hidden>
+        <select class="compact-select" id="statsLanguage" aria-label="Язык статистики">
+          <option value="ru">Русский</option><option value="en">Английский</option>
+        </select>
+        <select class="compact-select" id="chartMetric" aria-label="Показатель графика">
+          <option value="cpm">Скорость</option><option value="accuracy">Точность</option>
+          <option value="rhythm">Ритмичность</option><option value="durationMs">Время набора</option>
+        </select>
+        <select class="compact-select" id="chartPeriod" aria-label="Период графика">
+          <option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="0">Всё время</option>
+        </select>
+        <select class="compact-select" id="heatMetric" aria-label="Показатель тепловой карты">
+          <option value="accuracy">Точность</option><option value="speed">Скорость</option>
+        </select>
+        <select class="compact-select" id="sequenceSize" aria-label="Длина сочетания">
+          <option value="0">2–4 буквы</option><option value="2">2 буквы</option>
+          <option value="3">3 буквы</option><option value="4">4 буквы</option>
+        </select>
+      </div>
       <div class="modal-body" id="statsBody"></div>
+      <p id="profileStatus" class="profile-status" role="status"></p>
       <div class="modal-foot">
+        <div class="profile-actions">
+          <button type="button" class="btn btn-ghost" id="exportProfile">Экспорт JSON</button>
+          <button type="button" class="btn btn-ghost" id="importProfile">Импорт JSON</button>
+          <input type="file" id="profileFile" accept=".json,application/json" hidden />
+        </div>
         <button type="button" class="btn btn-ghost" id="clearStatsBtn">Очистить статистику</button>
       </div>
     </div>
   </div>
 
   <script src="content.js"></script>
+  <script src="profile.js"></script>
+  <script src="statistics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -384,7 +384,9 @@ const LAYOUT_KEY = 'thinktype-layout';
 const LANGUAGE_KEY = 'thinktype-language';
 const CYCLE_KEY = 'thinktype-cycle';
 const FORMAT_KEY = 'thinktype-format';
-const MAX_HISTORY = 100;
+const MODE_KEY = 'thinktype-minutes';
+const ADAPT_KEY = 'thinktype-adaptive';
+const Profile = window.ThinkTypeProfile;
 const MAX_ERRORLOG = 500;
 const PAUSE_MS = 5000;
 const MIN_STAT_INTERVALS = 4;
@@ -398,6 +400,14 @@ const state = {
   phase: TRAINING,
   cycle: {},
   reviewFocus: {},
+  adaptive: true,
+  targets: [],
+  minutes: 0,
+  limitMs: 0,
+  deadline: null,
+  remaining: 0,
+  timer: null,
+  previousChars: 0,
   format: { capitals: true, punctuation: true },
   sessionFormat: null,
   layout: 'thinkpad',
@@ -409,10 +419,12 @@ const state = {
   attempts: 0,
   elapsed: 0,
   lastStroke: null,
-  intervals: [],
+  intervalCount: 0,
+  intervalSquares: 0,
   errors: [],
   errorCounts: new Map(),
-  issuePositions: [],
+  issues: [],
+  issueLine: null,
   issueCursor: -1,
   currentMissed: false,
   charMap: null,
@@ -429,6 +441,10 @@ const handsContainer = $('hands');
 const fingerLegend = $('fingerLegend');
 const typingCard = $('typingCard');
 const sessionPhase = $('sessionPhase');
+const modeSelect = $('modeSelect');
+const pauseBtn = $('pauseBtn');
+const finishBtn = $('finishBtn');
+const rhythmStrip = $('rhythmStrip');
 const lessonTitle = $('lessonTitle');
 const lessonHint = $('lessonHint');
 const settingsNotice = $('settingsNotice');
@@ -516,17 +532,20 @@ function loadJson(key, fallback) {
 function saveJson(key, value) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch (_) {
-    /* localStorage может быть недоступен на file:// или в приватном режиме */
+    $('storageNotice').hidden = false;
+    return false;
   }
 }
 
-
-
 function loadStoredData() {
+  const minutes = loadJson(MODE_KEY, 0);
+  state.minutes = [1, 3, 5, 10].includes(minutes) ? minutes : 0;
+  state.adaptive = loadJson(ADAPT_KEY, true) !== false;
   const hist = loadJson(HISTORY_KEY, []);
   const log = loadJson(ERRORLOG_KEY, []);
-  state.history = Array.isArray(hist) ? hist.filter(h => h && typeof h === 'object') : [];
+  state.history = Array.isArray(hist) ? Profile.trimHistory(hist.filter(h => h && typeof h === 'object'), true) : [];
   state.errorLog = Array.isArray(log) ? log.filter(e => e && typeof e === 'object') : [];
   const cycle = loadJson(CYCLE_KEY, {});
   for (const lang of ['ru', 'en']) {
@@ -537,7 +556,7 @@ function loadStoredData() {
       state.cycle[lang] = { phase: REVIEW, focus };
     }
   }
-  if (loadJson(LANGUAGE_KEY, 'ru') === 'en') state.lang = 'en';
+  state.lang = loadJson(LANGUAGE_KEY, 'ru') === 'en' ? 'en' : 'ru';
   const format = loadJson(FORMAT_KEY, {});
   state.format = { capitals: format.capitals !== false, punctuation: format.punctuation !== false };
 }
@@ -547,6 +566,7 @@ function phaseLabel(phase) {
 }
 
 function recordLabel(entry) {
+  if (entry.minutes) return entry.minutes + ' мин';
   if (entry.phase) return phaseLabel(entry.phase);
   return { words: 'Слова', text: 'Текст или код', symbols: 'Символы', drill: 'Ошибки' }[entry.mode] || '—';
 }
@@ -633,7 +653,7 @@ function getKeyLabels(code, lang, layout) {
   };
 }
 
-function buildKeyEl(code, width, layout, altCode) {
+function buildKeyEl(code, width, layout, altCode, lang = state.lang) {
   const key = document.createElement('div');
   key.className = 'key';
   key.dataset.code = code;
@@ -654,7 +674,7 @@ function buildKeyEl(code, width, layout, altCode) {
     key.classList.add('main-wide');
   }
 
-  const labels = getKeyLabels(code, state.lang, layout);
+  const labels = getKeyLabels(code, lang, layout);
   if (labels.top) {
     const top = document.createElement('span');
     top.className = 'key-top';
@@ -697,10 +717,10 @@ function buildArrowCluster(kind) {
   return cluster;
 }
 
-function renderKeyboard() {
+function renderKeyboard(container = keyboard, lang = state.lang) {
   const layout = getLayout();
-  keyboard.innerHTML = '';
-  keyboard.dataset.layout = state.layout;
+  container.replaceChildren();
+  container.dataset.layout = state.layout;
   layout.rows.forEach(rowDef => {
     const row = document.createElement('div');
     row.className = 'krow' + (rowDef.cls ? ' ' + rowDef.cls : '');
@@ -713,12 +733,12 @@ function renderKeyboard() {
         spacer.style.setProperty('--w', k.sp);
         row.appendChild(spacer);
       } else {
-        row.appendChild(buildKeyEl(k.c, k.w || 1, layout, k.alt));
+        row.appendChild(buildKeyEl(k.c, k.w || 1, layout, k.alt, lang));
       }
     });
-    keyboard.appendChild(row);
+    container.appendChild(row);
   });
-  if (keyboardNote) keyboardNote.textContent = layout.note;
+  if (container === keyboard && keyboardNote) keyboardNote.textContent = layout.note;
 }
 
 /* ---------- Руки (SVG) ---------- */
@@ -834,6 +854,13 @@ function buildCharMap(lang) {
   return map;
 }
 
+function groupHands(profile, map) {
+  return Profile.groupKeys(profile, key => {
+    const finger = FINGER_BY_CODE[map[key]?.code];
+    return finger && finger !== 'thumb' ? finger[0] : null;
+  });
+}
+
 /* ---------- Отрисовка текста ---------- */
 
 function makeCharSpan(ch, index, focusCount) {
@@ -855,12 +882,12 @@ function makeCharSpan(ch, index, focusCount) {
 }
 
 
-// Prefer review targets first, then the fullest line of whole words.
+// Keep review targets mandatory. For adaptive training, prefer lines that can fill the width.
 function fitPassage(source, limit, reviewMarks) {
   if (source.length <= limit) return source;
   const words = source.split(' ');
   const stop = source.match(/[.!?]$/)?.[0] || '';
-  const targets = Object.entries(reviewMarks || {});
+  const targets = reviewMarks ? Object.entries(reviewMarks) : state.targets.map(key => [key, key.length]);
   const totalWeight = targets.reduce((sum, [, weight]) => sum + weight, 0);
   let best = '';
   let bestWeight = -1;
@@ -878,12 +905,15 @@ function fitPassage(source, limit, reviewMarks) {
     }
     if (!candidate) continue;
     if (start && state.sessionFormat.capitals) candidate = candidate[0].toUpperCase() + candidate.slice(1);
-    const weight = targets.reduce((sum, [ch, count]) => sum + (candidate.includes(ch) ? count : 0), 0);
+    const match = reviewMarks ? candidate : candidate.toLowerCase();
+    const matched = targets.reduce((sum, [ch, count]) => sum + (match.includes(ch) ? count : 0), 0);
+    const fillsLine = limit - candidate.length <= 2 * (candidate.split(' ').length - 1);
+    const weight = matched + (!reviewMarks && targets.length && fillsLine ? totalWeight + 1 : 0);
     if (weight > bestWeight || (weight === bestWeight && candidate.length > best.length)) {
       best = candidate;
       bestWeight = weight;
     }
-    if (weight === totalWeight && candidate.length === limit) break;
+    if (matched === totalWeight && candidate.length === limit) break;
   }
   // Even a very small window gets a complete word.
   return best || words.reduce((a, b) => a.length <= b.length ? a : b);
@@ -914,7 +944,7 @@ function fitExercise() {
     const last = state.spans.at(-1);
     return last.offsetLeft + last.offsetWidth - inset;
   };
-  if (!state.attempts) {
+  if (!state.index && !state.currentMissed && !state.completed) {
     const capacity = Math.floor(available * state.spans.length / contentWidth());
     const marks = state.phase === REVIEW ? focusForFormat() : null;
     const fitted = fitPassage(state.sourceText, capacity, marks);
@@ -1034,35 +1064,49 @@ function formatTime(ms) {
   return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
 }
 
-function recordStroke(now) {
+function recordStroke(now, target, correct) {
+  let gap = 0;
   if (state.lastStroke !== null) {
     const interval = now - state.lastStroke;
     if (interval > 0 && interval <= PAUSE_MS) {
       state.elapsed += interval;
-      state.intervals.push(interval);
+      state.intervalCount++;
+      state.intervalSquares += interval * interval;
+      gap = Math.max(1, Math.round(interval));
+      const bar = makeEl('span', correct ? 'beat' : 'beat missed');
+      bar.style.height = Math.min(100, Math.max(12, gap / 7)) + '%';
+      bar.title = gap + ' мс';
+      if (rhythmStrip.children.length === 48) rhythmStrip.removeChild(rhythmStrip.children[0]);
+      rhythmStrip.appendChild(bar);
     }
+  }
+  if (!state.currentMissed) {
+    if (!correct) state.trace.misses.push(state.trace.text.length);
+    state.trace.text += target;
+    state.trace.gaps.push(state.index ? gap : 0);
   }
   state.lastStroke = now;
   state.attempts++;
 }
 
 function sessionStats() {
-  const { elapsed, intervals, attempts, index, currentMissed, errors } = state;
-  const speed = count => elapsed >= 300 ? Math.round(count * 60000 / elapsed) : 0;
-  const seen = index + Number(currentMissed);
+  const { elapsed, intervalCount, intervalSquares, attempts, index, currentMissed, errors } = state;
+  const duration = state.limitMs ? state.limitMs - remainingTime() : elapsed;
+  const speed = count => duration >= 300 ? Math.round(count * 60000 / duration) : 0;
+  const chars = state.previousChars + index;
+  const seen = chars + Number(currentMissed);
   let rhythm = null;
-  if (intervals.length >= MIN_STAT_INTERVALS) {
-    const mean = elapsed / intervals.length;
-    const variance = intervals.reduce((sum, interval) => sum + (interval - mean) ** 2, 0) / intervals.length;
-    rhythm = Math.round(100 / (1 + (Math.sqrt(variance) / mean) ** 2));
+  if (intervalCount >= MIN_STAT_INTERVALS) {
+    // 100 / (1 + CV²), calculated without rescanning a long timed session on every key.
+    rhythm = Math.round(100 * elapsed * elapsed / (intervalCount * intervalSquares));
   }
   return {
-    cpm: speed(index),
+    cpm: speed(chars),
     tempo: speed(attempts),
     rhythm,
     accuracy: seen ? Math.min(errors.length ? 99 : 100, Math.round((seen - errors.length) / seen * 100)) : 100,
     errors: errors.length,
-    durationMs: Math.round(elapsed),
+    durationMs: Math.round(duration),
   };
 }
 
@@ -1100,17 +1144,23 @@ function createCounter(element) {
 }
 
 function updateStats(metrics = sessionStats()) {
-  const progress = state.index / state.chars.length * 100;
-  const pct = state.completed ? 100 : Math.floor(progress);
   const live = !state.completed && state.attempts > 0;
   const animate = live && !reducedMotion?.matches;
-  const warmingUp = !state.completed && state.intervals.length < MIN_STAT_INTERVALS;
+  const warmingUp = !state.completed && state.intervalCount < MIN_STAT_INTERVALS;
   showSpeed(warmingUp ? null : metrics.cpm, animate);
   showRhythm(metrics.rhythm, animate);
   showAccuracy(metrics.accuracy, animate);
   errorsEl.textContent = errorCountText(metrics.errors);
   errorsEl.classList.toggle('has-errors', metrics.errors > 0);
-  timeEl.textContent = formatTime(metrics.durationMs);
+  updateProgress(metrics.durationMs);
+}
+
+function updateProgress(duration) {
+  const remaining = remainingTime();
+  const progress = state.limitMs ? 100 * (state.limitMs - remaining) / state.limitMs :
+    state.index / state.chars.length * 100;
+  const pct = Math.floor(progress);
+  timeEl.textContent = formatTime(state.limitMs && !state.completed ? Math.ceil(remaining / 1000) * 1000 : duration);
   progressFill.style.width = progress.toFixed(1) + '%';
   progressLabel.textContent = pct + '%';
   progressTrack.setAttribute('aria-valuenow', String(pct));
@@ -1118,31 +1168,82 @@ function updateStats(metrics = sessionStats()) {
 
 /* ---------- Цикл тренировки ---------- */
 
+function remainingTime() {
+  return state.deadline === null ? state.remaining : Math.max(0, state.deadline - performance.now());
+}
+
+function tickTimer() {
+  if (state.deadline === null) return;
+  const left = remainingTime();
+  if (!left) return finishSession();
+  if (state.lastStroke !== null && performance.now() - state.lastStroke >= 1000) updateStats();
+  else updateProgress();
+  state.timer = window.setTimeout(tickTimer, Math.min(250, left));
+}
+
+function resumeTimer() {
+  state.deadline = performance.now() + state.remaining;
+  pauseBtn.hidden = finishBtn.hidden = false;
+  pauseBtn.textContent = 'Пауза';
+  statusMsg.textContent = '';
+  tickTimer();
+}
+
+function stopClock() {
+  window.clearTimeout(state.timer);
+  state.remaining = remainingTime();
+  state.deadline = null;
+  state.lastStroke = null;
+}
+
 function orderedErrors(counts) {
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
+function markIssue(span, char, count) {
+  span.classList.add('char-issue');
+  span.dataset.issue = String(count);
+  if (count > 1) span.dataset.repeatLabel = count < 10 ? String(count) : '9+';
+  span.title = '«' + displayChar(char) + '» · неверных нажатий: ' + count;
+}
+
 function showNextIssue(announce = true) {
-  if (!state.completed || !state.issuePositions.length) return;
-  const previous = state.issuePositions[state.issueCursor];
-  state.spans[previous]?.classList.remove('char-selected-issue');
-  state.issueCursor = (state.issueCursor + 1) % state.issuePositions.length;
-  const position = state.issuePositions[state.issueCursor];
+  if (!state.completed || !state.issues.length) return;
+  const previous = state.issues[state.issueCursor];
+  if (previous) state.spans[previous.position].classList.remove('char-selected-issue');
+  state.issueCursor = (state.issueCursor + 1) % state.issues.length;
+  const { position, line } = state.issues[state.issueCursor];
+  if (line !== state.issueLine) {
+    state.issueLine = line;
+    renderText(line.text, null);
+    state.spans.forEach((el, i) => {
+      el.classList.remove('current');
+      if (i < line.typed) el.classList.add('done');
+    });
+    for (const [i, count] of line.misses) markIssue(state.spans[i], state.chars[i], count);
+    fitExercise();
+    updateLessonHint(null);
+  }
   const span = state.spans[position];
   span.classList.add('char-selected-issue');
   if (announce) {
     const char = displayChar(state.chars[position]);
     statusMsg.className = 'status-msg';
-    statusMsg.textContent = 'Ошибка ' + (state.issueCursor + 1) + ' из ' + state.issuePositions.length +
-      '. «' + char + '» на позиции ' + (position + 1) + '. Неверных нажатий — ' + span.dataset.issue + '.';
+    statusMsg.textContent = 'Ошибка ' + (state.issueCursor + 1) + ' из ' + state.issues.length +
+      '. «' + char + '» на позиции ' + (line.offset + position + 1) + '. Неверных нажатий — ' + span.dataset.issue + '.';
   }
 }
 
 function finishSession() {
+  if (state.completed) return;
+  stopClock();
   state.completed = true;
-  state.lastStroke = null;
+  if (state.issueLine) state.issueLine.typed = state.index;
+  state.spans[state.index]?.classList.remove('current');
+  pauseBtn.hidden = finishBtn.hidden = true;
   const metrics = sessionStats();
   updateStats(metrics);
+  if (state.limitMs) updateLessonHint(null);
   updateHint();
 
   const errors = orderedErrors(state.errorCounts);
@@ -1151,18 +1252,23 @@ function finishSession() {
   saveJson(CYCLE_KEY, state.cycle);
 
   // Подтверждённую сессию записываем один раз, вместе с её ошибками.
-  const record = { t: Date.now(), lang: state.lang, phase: state.phase, chars: state.chars.length, ...metrics };
-  state.history = [...state.history, record].slice(-MAX_HISTORY);
+  const record = { t: Date.now(), lang: state.lang, phase: state.phase, chars: state.previousChars + state.index,
+    minutes: state.limitMs / 60000, trace: state.trace, ...metrics };
+  const profile = Profile.analyze([record], state.lang);
+  const insight = Profile.insight(record, state.history, profile, groupHands(profile, state.charMap));
+  state.history = Profile.trimHistory([...state.history, record]);
   state.errorLog = [...state.errorLog, ...state.errors].slice(-MAX_ERRORLOG);
   saveJson(HISTORY_KEY, state.history);
   saveJson(ERRORLOG_KEY, state.errorLog);
 
-  resultTitle.textContent = errors.length ? 'Отметки под символами показывают ошибки' : 'Без ошибок';
+  resultTitle.textContent = state.limitMs ? 'Набрано символов: ' + record.chars + ' · ' + errorCountText(metrics.errors) :
+    errors.length ? 'Отметки под символами показывают ошибки' : 'Без ошибок';
+  $('sessionInsight').textContent = insight;
   resultSummary.textContent = wasTraining
     ? (errors.length ? 'Следующее задание сделает упор на символы с ошибками.' : 'Дальше будет разбор без акцента на отдельных символах.')
     : 'Дальше будет новая тренировка.';
-  findErrorBtn.hidden = !errors.length;
-  findErrorBtn.textContent = state.issuePositions.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
+  findErrorBtn.hidden = !state.issues.length;
+  findErrorBtn.textContent = state.issues.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
   showNextIssue(false);
   sessionResult.hidden = false;
   const arrow = makeEl('span', null, '→');
@@ -1177,30 +1283,36 @@ function finishSession() {
 }
 
 function startSession(keepText = false) {
+  stopClock();
   state.completed = false;
-  state.index = 0;
+  state.previousChars = 0;
   state.attempts = 0;
   state.elapsed = 0;
   state.lastStroke = null;
-  state.intervals = [];
+  state.intervalCount = 0;
+  state.intervalSquares = 0;
   state.errors = [];
   state.errorCounts = new Map();
-  state.issuePositions = [];
+  state.issues = [];
   state.issueCursor = -1;
-  state.currentMissed = false;
+  state.trace = { text: '', gaps: [], misses: [] };
+  rhythmStrip.replaceChildren();
   state.charMap = buildCharMap(state.lang);
   if (!keepText) {
     const next = state.cycle[state.lang];
     state.phase = next?.phase || TRAINING;
     state.reviewFocus = next?.focus || {};
     state.sessionFormat = { ...state.format };
-    const focus = state.phase === REVIEW ? focusForFormat() : null;
-    state.sourceText = window.THINKTYPE_CONTENT.generateText(state.lang, { wordCount: WORD_COUNT, focus, ...state.sessionFormat });
-  } else {
-    state.sourceText = state.chars.join('');
+    state.targets = state.phase === TRAINING && state.adaptive ? Profile.analyze(state.history, state.lang).targets : [];
   }
 
   const isReview = state.phase === REVIEW;
+  state.limitMs = isReview ? 0 : state.minutes * 60000;
+  state.remaining = state.limitMs;
+  modeSelect.value = String(state.minutes);
+  modeSelect.hidden = isReview;
+  modeSelect.disabled = false;
+  pauseBtn.hidden = finishBtn.hidden = true;
   sessionPhase.textContent = phaseLabel(state.phase);
   sessionPhase.classList.toggle('is-review', isReview);
   lessonTitle.textContent = state.lang === 'ru' ? 'Русские псевдослова' : 'Английские псевдослова';
@@ -1216,15 +1328,32 @@ function startSession(keepText = false) {
   keyboard.querySelectorAll('.key.wrong, .key.correct-flash, .key.pressed').forEach(el =>
     el.classList.remove('wrong', 'correct-flash', 'pressed'));
 
-  renderText(state.sourceText, isReview ? focusForFormat() : null);
-  fitExercise();
-  updateStats();
+  startLine(keepText);
   updateSettingsNotice();
 }
 
+function startLine(keepText = false) {
+  state.index = 0;
+  state.issueLine = null;
+  state.currentMissed = false;
+  const focus = state.phase === REVIEW ? focusForFormat() : null;
+  state.sourceText = keepText ? state.chars.join('') : window.THINKTYPE_CONTENT.generateText(state.lang, {
+    wordCount: WORD_COUNT, focus, adaptive: state.targets, ...state.sessionFormat,
+  });
+  renderText(state.sourceText, focus);
+  fitExercise();
+  updateStats();
+}
+
 function updateLessonHint(reviewMarks) {
-  if (!reviewMarks) {
-    lessonHint.textContent = 'При ошибке курсор остаётся на месте. Нажмите нужную клавишу, чтобы продолжить.';
+  if (state.completed && state.limitMs && state.remaining) {
+    lessonHint.textContent = 'Завершено досрочно · ' + formatDuration(state.limitMs - state.remaining) + ' из ' + state.minutes + ' мин';
+  } else if (!reviewMarks) {
+    const line = state.chars.join('').toLowerCase();
+    const emphasis = state.targets.filter(key => line.includes(key));
+    lessonHint.textContent = emphasis.length ? 'Акцент по истории: ' + emphasis.join(', ') :
+      state.limitMs ? 'Непрерывная тренировка · ' + state.minutes + ' мин' :
+      'При ошибке курсор остаётся на месте. Нажмите нужную клавишу, чтобы продолжить.';
   } else if (state.chars.some(ch => reviewMarks[ch])) {
     lessonHint.textContent = 'Синие отметки под символами показывают, что стоит потренировать.';
   } else if (!Object.keys(state.reviewFocus).length) {
@@ -1270,9 +1399,14 @@ function flash(element, className, duration) {
 
 function acceptStroke(pressed, correct, codeKey, code = '') {
   if (state.completed) return;
+  if (state.limitMs) {
+    if (!remainingTime()) return finishSession();
+    if (state.deadline === null) resumeTimer();
+  }
+  modeSelect.disabled = true;
   const target = state.chars[state.index];
   const current = state.spans[state.index];
-  recordStroke(performance.now());
+  recordStroke(performance.now(), target, correct);
   if (correct) {
     state.index++;
     state.currentMissed = false;
@@ -1281,22 +1415,25 @@ function acceptStroke(pressed, correct, codeKey, code = '') {
     statusMsg.textContent = '';
     statusMsg.className = 'status-msg';
     if (state.index === state.chars.length) {
-      finishSession();
+      if (state.limitMs) {
+        state.previousChars += state.index;
+        startLine();
+      } else finishSession();
       return;
     }
     updateHint();
   } else {
     const count = Number(current.dataset.issue || 0) + 1;
-    current.classList.add('char-issue');
-    current.dataset.issue = String(count);
-    if (count > 1) current.dataset.repeatLabel = count < 10 ? String(count) : '9+';
-    current.title = '«' + displayChar(target) + '» · неверных нажатий: ' + count;
+    markIssue(current, target, count);
+    state.issueLine ??= { text: state.chars.join(''), offset: state.previousChars, typed: state.chars.length, misses: new Map() };
+    state.issueLine.misses.set(state.index, count);
     if (!state.currentMissed) {
       state.currentMissed = true;
-      state.issuePositions.push(state.index);
+      state.issues.push({ position: state.index, line: state.issueLine });
       state.errorCounts.set(target, (state.errorCounts.get(target) || 0) + 1);
       state.errors.push({
         t: Date.now(), lang: state.lang, phase: state.phase,
+        minutes: state.limitMs / 60000,
         expected: target, pressed,
         finger: FINGER_BY_CODE[state.charMap[comparableChar(target)]?.code] || null,
         pressedFinger: FINGER_BY_CODE[code] || null,
@@ -1385,6 +1522,13 @@ function onNativeInput(event) {
 }
 
 function pauseTiming() {
+  if (state.deadline !== null) {
+    stopClock();
+    if (!state.remaining) return finishSession();
+    pauseBtn.textContent = 'Продолжить';
+    statusMsg.className = 'status-msg';
+    statusMsg.textContent = 'Пауза';
+  }
   state.lastStroke = null;
   keyboard.querySelectorAll('.key.pressed').forEach(el => el.classList.remove('pressed'));
 }
@@ -1410,7 +1554,7 @@ function initTheme() {
 
 /* ---------- История ---------- */
 
-function renderStatsPanel() {
+function renderOverview() {
   const history = state.history;
   const summary = makeEl('section', 'stats-section');
   summary.appendChild(makeEl('h3', null, 'Итоги'));
@@ -1421,7 +1565,7 @@ function renderStatsPanel() {
     ['Сессий', history.length, ''],
     ['Время набора', formatDuration(total('durationMs')), ''],
     ['Лучшая скорость', best, 'симв./мин'],
-    ['Средняя точность', history.length ? Math.round(total('accuracy') / history.length) : '—', '%'],
+    ['Средняя точность', history.length ? +(total('accuracy') / history.length).toFixed(1) : '—', '%'],
     ['Ошибок всего', total('errors'), ''],
   ].forEach(([label, value, unit]) => {
     const card = makeEl('div', 'summary-card');
@@ -1483,6 +1627,8 @@ function renderStatsPanel() {
 
 function openStats() {
   pauseTiming();
+  $('statsLanguage').value = state.lang;
+  $('profileStatus').textContent = '';
   renderStatsPanel();
   statsModal.hidden = false;
   statsClose.focus();
@@ -1494,10 +1640,14 @@ function closeStats() {
 }
 
 function clearStats() {
+  if (!window.confirm('Очистить историю, журнал ошибок и профиль обоих языков?')) return;
   state.history = [];
   state.errorLog = [];
-  saveJson(HISTORY_KEY, state.history);
-  saveJson(ERRORLOG_KEY, state.errorLog);
+  const historySaved = saveJson(HISTORY_KEY, state.history);
+  const logSaved = saveJson(ERRORLOG_KEY, state.errorLog);
+  state.targets = [];
+  if (!state.attempts && state.phase === TRAINING) startSession();
+  $('profileStatus').textContent = historySaved && logSaved ? 'Статистика очищена.' : 'Не удалось очистить хранилище браузера.';
   renderStatsPanel();
 }
 
@@ -1512,6 +1662,19 @@ function updateSelector(control, field, value) {
 }
 
 function bindControls() {
+  bindStatistics();
+  modeSelect.addEventListener('change', () => {
+    state.minutes = Number(modeSelect.value);
+    saveJson(MODE_KEY, state.minutes);
+    modeSelect.blur();
+    startSession();
+  });
+  pauseBtn.addEventListener('click', () => {
+    if (state.deadline === null) resumeTimer();
+    else pauseTiming();
+    pauseBtn.blur();
+  });
+  finishBtn.addEventListener('click', finishSession);
   [[capitalsToggle, 'capitals'], [punctuationToggle, 'punctuation']].forEach(([toggle, option]) => {
     toggle.checked = state.format[option];
     toggle.addEventListener('change', () => {

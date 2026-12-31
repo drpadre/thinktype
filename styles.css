@@ -479,6 +479,36 @@ html[data-theme="light"] .typing-card {
 }
 
 .settings-notice { margin-top: 3px; color: var(--accent); }
+.storage-notice { color: var(--warn); font-size: 13px; margin: 8px 0; }
+
+.compact-select {
+  color-scheme: dark;
+  font: 600 12px var(--font-ui);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+html[data-theme="light"] .compact-select { color-scheme: light; }
+.compact-select:disabled { cursor: default; color: var(--muted); }
+.rhythm-strip {
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 4px 12px 0;
+}
+.beat {
+  flex: 1 1 0;
+  max-width: 12px;
+  background: var(--accent);
+  opacity: 0.75;
+  border-radius: 2px 2px 0 0;
+}
+.beat.missed { background: var(--bad); opacity: 1; }
+#sessionInsight { color: var(--text); font-size: 13px; }
 
 .text-display {
   margin-top: 8px;
@@ -1423,6 +1453,60 @@ html[data-theme="light"] .arrow-cluster .key {
 
 .modal-foot .btn { padding: 9px 14px; font-size: 12px; }
 
+.stats-nav, .stats-filters, .profile-actions, .heat-legend, .chart-legend, .plot-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.stats-nav, .stats-filters { padding: 9px 20px 0; }
+.stats-nav { justify-content: space-between; }
+.stats-nav .segmented { flex-wrap: wrap; }
+.stats-nav .segmented button { letter-spacing: 0; padding: 7px 10px; }
+.stats-nav .text-option { min-height: 30px; }
+.profile-status { font-size: 12px; color: var(--text); margin: 6px 20px 10px; }
+.profile-status:empty { display: none; }
+.modal-body > * { flex-shrink: 0; min-width: 0; }
+.modal-body { min-height: 0; overscroll-behavior: contain; }
+.modal-foot .btn { border-radius: 6px; }
+#clearStatsBtn { color: var(--bad); }
+.heat-legend, .chart-legend, .plot-dates, .plot-axis, .heat-detail {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.heat-legend, .chart-legend { gap: 8px 16px; margin-bottom: 14px; }
+.plot-dates { justify-content: space-between; margin: 4px 0 0 36px; }
+.plot { display: flex; gap: 12px; }
+.plot-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; padding: 4px 0; }
+.plot svg { display: block; min-width: 0; flex: 1; height: 184px; }
+.chart-legend span::before, .heat-legend span::before {
+  content: '';
+  display: inline-block;
+  margin-right: 6px;
+  width: 9px;
+  height: 9px;
+  background: var(--tone, var(--dim));
+  border-radius: 2px;
+}
+.chart-legend .observed { --tone: var(--accent-2); }
+.chart-legend .smoothed { --tone: var(--accent); }
+.stats-section .good { --tone: var(--good); }
+.stats-section .fair { --tone: var(--warn); }
+.stats-section .poor { --tone: var(--bad); }
+.heat-scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: 5px; }
+.heat-scroll .keyboard.heat-board { --key-glow-gutter: 0px; --key-h: 37px; min-width: 0; gap: 4px; }
+.heat-board .krow { gap: 4px; }
+.heat-scroll .heat-board .key {
+  background: color-mix(in srgb, var(--tone, var(--dim)) 22%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--tone, var(--dim)) 55%, transparent);
+  box-shadow: none;
+  border-radius: 5px;
+}
+.heat-board .key::after { background: var(--tone, transparent); opacity: 1; }
+.heat-board .key:hover { border-color: var(--text); }
+.heat-detail { margin: 7px 0 0; color: var(--text); }
+
 .stats-section h3 {
   margin: 0 0 9px;
   font-size: 10.5px;
@@ -1440,7 +1524,7 @@ html[data-theme="light"] .arrow-cluster .key {
 
 .summary-card {
   padding: 10px 12px;
-  border-radius: 13px;
+  border-radius: 8px;
   background: var(--panel-2);
   border: 1px solid var(--border);
   min-width: 0;
@@ -1629,12 +1713,41 @@ html[data-theme="light"] .modal-backdrop {
   background: rgba(15, 23, 42, 0.38);
 }
 
+@media (max-width: 910px) {
+  .heat-scroll .keyboard.heat-board { --key-h: 33px; }
+  .heat-board .krow { gap: 2px; }
+  .heat-board :is(.fn-row, .key.special:not(.space-key), .key-sub, .key-alt, .kspace, .arrow-cluster) { display: none; }
+  .heat-board .key-main { font-size: 11px; }
+  .heat-board .key-top { top: 1px; font-size: 7px; }
+  .heat-board .key::after { left: 2px; right: 2px; height: 2px; }
+  .heat-board .space-key { max-width: 60%; margin: auto; }
+}
+
 @media (max-width: 720px) {
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-body .history-table :is(td, th) { padding: 7px 5px; letter-spacing: 0; }
+  .modal-body .history-table th { font-size: 8px; }
+  .modal-body .history-table td { white-space: normal; }
+  .modal-body .history-table td.num { white-space: nowrap; }
+  .summary-card:last-child { grid-column: 1 / -1; }
+  .stats-nav, .stats-filters { padding: 8px 14px 0; }
+  .stats-nav .segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .stats-nav .segmented button { padding: 6px; }
+  .modal-foot .btn { padding: 7px 9px; font-size: 11px; }
+  .stats-nav .text-option { padding: 0; }
+  .stats-filters .compact-select { padding: 5px; }
+  .typing-actions .btn { padding: 8px 9px; }
+  .typing-actions { gap: 5px; }
   .modal-backdrop { padding: 10px; }
   .modal { max-height: 94vh; }
   .modal-head, .modal-body, .modal-foot { padding-left: 14px; padding-right: 14px; }
   .stats-toggle { padding: 8px 10px; }
+}
+
+@media (max-height: 580px) {
+  .stats-modal { overflow-y: auto; }
+  .stats-modal > * { flex-shrink: 0; }
+  .stats-modal .modal-body { overflow: visible; }
 }
 
 /* ===== Выбор клавиатуры: ThinkPad / механика / Mac / 60% ===== */

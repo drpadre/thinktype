@@ -482,7 +482,11 @@
     function makeWord(focus = '', short = false) {
       const letter = focus.toLowerCase();
       const uppercase = focus !== letter;
-      const anchors = model.anchors.get(letter) || [];
+      let anchors = model.anchors.get(letter.at(-1)) || [];
+      if (letter.length > 1) {
+        anchors = anchors.filter(item => item.prefix.endsWith(letter) && item.prefix.length <= 8);
+        if (!anchors.length) anchors = [{ prefix: letter, weight: 1 }];
+      }
       // Start from an observed spelling around a rare letter, then grow a new ending.
       const prefixes = uppercase && anchors.some(item => item.prefix === letter) ? [{ prefix: letter, weight: 1 }] : anchors;
       for (let attempt = 0; attempt < 48; attempt++) {
@@ -650,7 +654,7 @@
     }).join(' ');
   }
 
-  function generateText(lang, { wordCount = 24, focus = [], rng = Math.random, capitals = true, punctuation = true } = {}) {
+  function generateText(lang, { wordCount = 24, focus = [], adaptive = [], rng = Math.random, capitals = true, punctuation = true } = {}) {
     lang = lang === 'en' ? 'en' : 'ru';
     const count = Math.min(200, Math.max(1, Math.floor(Number(wordCount)) || 24));
     const alphabet = ALPHABETS[lang];
@@ -661,6 +665,10 @@
     const joins = marks.filter(item => item.char === '-' || item.char === "'");
     const short = marks.some(item => item.char === ' ');
     const targets = pickFocus(letters, Math.ceil(count * 0.62), rng);
+    const practice = adaptive.filter(key => key.length >= 1 && key.length <= 4 && [...key].every(ch => alphabet.includes(ch)));
+    if (!marks.length && practice.length) {
+      for (let i = 0; i < Math.ceil(count / 4); i++) targets.push(practice[i % practice.length]);
+    }
     while (targets.length < count) targets.push('');
     shuffle(targets, rng);
     const stopTargets = marks.filter(item => STOPS.includes(item.char));
@@ -668,7 +676,7 @@
     const stops = sentenceStops(count, stopTargets.length > 0, rng);
     const { connectors, commaPositions } = planConnectors(lang, targets, stops, rng);
     const words = targets.map((char, index) => connectors.get(index) ?? next(char, short));
-    if (!marks.length && count >= 16) coverAlphabet(words, alphabet, next, rng, connectors);
+    if (!marks.length && !practice.length && count >= 16) coverAlphabet(words, alphabet, next, rng, connectors);
 
     if (punctuation && (joins.length || (count > 7 && rng() < 0.2))) {
       const positions = shuffle(words.map((_, index) => index).filter(index => !connectors.has(index)), rng);
