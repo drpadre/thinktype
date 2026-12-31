@@ -417,6 +417,8 @@ test('a timed lesson advances lines, pauses the deadline and reviews all mistake
   assert.equal(app.value('time'), '01:00');
   app.type('xxаб');
   assert.equal(app.current(), 'а');
+  const beat = () => app.chars()[1].querySelector('.beat');
+  assert.equal(beat().title, undefined, 'new line starts with empty bars');
   assert.equal(app.value('errors'), '1 ошибка');
   assert.equal(storage.has('thinktype-history'), false);
   app.click('#statsToggle');
@@ -424,7 +426,8 @@ test('a timed lesson advances lines, pauses the deadline and reviews all mistake
   app.click('#statsClose');
   assert.equal(app.element('sessionResult').hidden, true);
   app.click('#pauseBtn');
-  app.type('аx');
+  app.stroke('а');
+  app.stroke('x', { elapsed: 650 });
   app.advance(60000);
   assert.equal(app.value('progressLabel'), '100%');
   const rows = JSON.parse(storage.get('thinktype-history'));
@@ -435,10 +438,14 @@ test('a timed lesson advances lines, pauses the deadline and reviews all mistake
   assert.deepEqual(rows[0].trace.misses, [0, 3]);
   assert.equal(rows[0].trace.gaps[2], 0);
   assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[0, 'а', '2']]);
+  assert.equal(app.chars()[0].querySelector('.beat').dataset.repeatLabel, '2');
+  assert.equal(beat().title, '300 мс');
   app.click('#findErrorBtn');
   assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[1, 'б', '1']]);
+  assert.equal(beat().title, '650 мс', 'unfinished error retains its own interval');
   app.click('#findErrorBtn');
   assert.deepEqual(app.marked('char-selected-issue', 'issue'), [[0, 'а', '2']]);
+  assert.equal(beat().title, '300 мс');
   app.click('#nextBtn');
   assert.deepEqual(app.calls.at(-1).focus, { а: 1, б: 1 });
   assert.equal(app.element('modeSelect').hidden, true);
@@ -455,7 +462,7 @@ test('timed restart cancels the old deadline and early finish saves only active 
   app.click('#restartBtn');
   app.advance(200000);
   assert.equal(app.value('time'), '03:00');
-  assert.equal(app.element('rhythmStrip').children.length, 0);
+  assert.ok(app.chars().every(ch => !ch.querySelector('.beat').title));
   app.type('аб');
   app.click('#pauseBtn');
   app.advance(200000);
@@ -522,15 +529,39 @@ test('traces have independent per-language limits while older chart summaries ar
   assert.equal(profile.trimHistory(Array.from({ length: 10001 }, (_, t) => ({ t })))[0].t, 1);
 });
 
-test('rhythm strip keeps the latest 48 intervals and a timed speed includes idle seconds', () => {
+test('rhythm stays under each character, including spaces, after retries, resize and completion', () => {
+  const text = 'аб '.repeat(20) + 'а';
+  const app = createTrainer({ passages: { ru: text } });
+  const beats = app.chars().map(ch => ch.querySelector('.beat'));
+  assert.equal(beats.length, text.length);
+  app.stroke('а');
+  app.stroke('x', { elapsed: 600 });
+  assert.equal(beats[1].dataset.repeatLabel, undefined);
+  app.stroke('x');
+  app.stroke('б');
+  app.stroke(' ', { elapsed: 200 });
+  assert.equal(beats[1].dataset.repeatLabel, '2');
+  assert.ok(!beats[0].title, 'first character has no previous stroke');
+  assert.equal(beats[1].title, '600 мс');
+  assert.ok(beats[1].parentNode.classList.contains('char-issue'));
+  assert.equal(beats[2].title, '200 мс');
+  assert.ok(!beats[3].title);
+  app.stroke('а', { elapsed: 6000 });
+  assert.ok(!beats[3].title, 'pause does not invent an interval');
+  app.resize(700);
+  app.type(text.slice(4));
+  assert.deepEqual(app.element('textDisplay').querySelectorAll('.beat'), beats);
+  assert.equal(beats.at(-1).title, '300 мс');
+  assert.equal(beats[1].title, '600 мс');
+  assert.equal(beats[1].dataset.repeatLabel, '2');
+  assert.equal(app.passage(), text);
+});
+
+test('timed speed includes idle seconds', () => {
   const app = createTrainer({ passages: { ru: 'а'.repeat(60) }, reducedMotion: true });
   app.select('modeSelect', 10);
   app.type('а'.repeat(55));
   app.stroke('x', { elapsed: 600 });
-  const beats = app.element('rhythmStrip').children;
-  assert.equal(beats.length, 48);
-  assert.ok(beats.at(-1).classList.contains('missed'));
-  assert.equal(beats.at(-1).title, '600 мс');
   const speed = Number(app.value('cpm'));
   app.advance(6000);
   assert.ok(Number(app.value('cpm')) < speed);

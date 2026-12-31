@@ -444,7 +444,6 @@ const sessionPhase = $('sessionPhase');
 const modeSelect = $('modeSelect');
 const pauseBtn = $('pauseBtn');
 const finishBtn = $('finishBtn');
-const rhythmStrip = $('rhythmStrip');
 const lessonTitle = $('lessonTitle');
 const lessonHint = $('lessonHint');
 const settingsNotice = $('settingsNotice');
@@ -878,9 +877,18 @@ function makeCharSpan(ch, index, focusCount) {
     span.dataset.reviewCount = String(focusCount);
     span.title = '«' + displayChar(ch) + '» в разборе · ' + errorCountText(focusCount);
   }
+  const beat = makeEl('span', 'beat');
+  beat.setAttribute('aria-hidden', 'true');
+  span.appendChild(beat);
   return span;
 }
 
+function showBeat(span, gap) {
+  if (!gap) return;
+  const beat = span.querySelector('.beat');
+  beat.style.height = Math.min(15, Math.max(3, gap * 15 / 700)) + 'px';
+  beat.title = gap + ' мс';
+}
 
 // Keep review targets mandatory. For adaptive training, prefer lines that can fill the width.
 function fitPassage(source, limit, reviewMarks) {
@@ -1073,17 +1081,14 @@ function recordStroke(now, target, correct) {
       state.intervalCount++;
       state.intervalSquares += interval * interval;
       gap = Math.max(1, Math.round(interval));
-      const bar = makeEl('span', correct ? 'beat' : 'beat missed');
-      bar.style.height = Math.min(100, Math.max(12, gap / 7)) + '%';
-      bar.title = gap + ' мс';
-      if (rhythmStrip.children.length === 48) rhythmStrip.removeChild(rhythmStrip.children[0]);
-      rhythmStrip.appendChild(bar);
     }
   }
   if (!state.currentMissed) {
+    if (!state.index) gap = 0;
     if (!correct) state.trace.misses.push(state.trace.text.length);
     state.trace.text += target;
-    state.trace.gaps.push(state.index ? gap : 0);
+    state.trace.gaps.push(gap);
+    showBeat(state.spans[state.index], gap);
   }
   state.lastStroke = now;
   state.attempts++;
@@ -1203,7 +1208,7 @@ function orderedErrors(counts) {
 function markIssue(span, char, count) {
   span.classList.add('char-issue');
   span.dataset.issue = String(count);
-  if (count > 1) span.dataset.repeatLabel = count < 10 ? String(count) : '9+';
+  if (count > 1) span.querySelector('.beat').dataset.repeatLabel = count < 10 ? String(count) : '9+';
   span.title = '«' + displayChar(char) + '» · неверных нажатий: ' + count;
 }
 
@@ -1219,6 +1224,7 @@ function showNextIssue(announce = true) {
     state.spans.forEach((el, i) => {
       el.classList.remove('current');
       if (i < line.typed) el.classList.add('done');
+      showBeat(el, state.trace.gaps[line.offset + i]);
     });
     for (const [i, count] of line.misses) markIssue(state.spans[i], state.chars[i], count);
     fitExercise();
@@ -1261,8 +1267,8 @@ function finishSession() {
   saveJson(HISTORY_KEY, state.history);
   saveJson(ERRORLOG_KEY, state.errorLog);
 
-  resultTitle.textContent = state.limitMs ? 'Набрано символов: ' + record.chars + ' · ' + errorCountText(metrics.errors) :
-    errors.length ? 'Отметки под символами показывают ошибки' : 'Без ошибок';
+  resultTitle.textContent = state.limitMs || errors.length
+    ? 'Набрано символов: ' + record.chars + ' · ' + errorCountText(metrics.errors) : 'Без ошибок';
   $('sessionInsight').textContent = insight;
   resultSummary.textContent = wasTraining
     ? (errors.length ? 'Следующее задание сделает упор на символы с ошибками.' : 'Дальше будет разбор без акцента на отдельных символах.')
@@ -1296,7 +1302,6 @@ function startSession(keepText = false) {
   state.issues = [];
   state.issueCursor = -1;
   state.trace = { text: '', gaps: [], misses: [] };
-  rhythmStrip.replaceChildren();
   state.charMap = buildCharMap(state.lang);
   if (!keepText) {
     const next = state.cycle[state.lang];
