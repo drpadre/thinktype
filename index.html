@@ -89,42 +89,48 @@
             <span class="progress-label" id="progressLabel">0%</span>
           </div>
         </div>
-        <p class="lesson-hint" id="lessonHint">Набирайте текст по подсветке. После ошибки нажмите нужную клавишу.</p>
+        <p class="lesson-hint" id="lessonHint" role="status">Набирайте текст по подсветке. После ошибки нажмите нужную клавишу.</p>
         <p class="lesson-hint settings-notice" id="settingsNotice" role="status" hidden>Настройки применятся к следующему тексту.</p>
         <div class="text-display" id="textDisplay" lang="ru" tabindex="0" role="region" aria-label="Текст задания"></div>
         <input class="typing-input" id="typingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поле для набора текста" aria-describedby="lessonHint textDisplay" placeholder="Коснитесь, чтобы печатать" />
-        <section class="session-result" id="sessionResult" aria-labelledby="resultTitle" aria-live="polite" hidden>
-          <h3 id="resultTitle">Сессия завершена</h3>
-          <p id="sessionInsight"></p>
-          <p id="resultSummary"></p>
-          <button type="button" class="btn btn-ghost" id="findErrorBtn" hidden>Показать ошибку</button>
-        </section>
         <div class="typing-footer">
           <span class="status-msg" id="statusMsg" role="status"></span>
+          <section class="session-result" id="sessionResult" aria-labelledby="resultTitle" aria-live="polite" hidden>
+            <h3 id="resultTitle"></h3>
+            <details class="session-insight" id="sessionInsightDetails">
+              <summary>Анализ</summary>
+              <p id="sessionInsight"></p>
+            </details>
+          </section>
           <div class="typing-actions">
             <button type="button" class="btn btn-ghost" id="pauseBtn" hidden>Пауза</button>
             <button type="button" class="btn btn-ghost" id="finishBtn" hidden>Завершить</button>
             <button type="button" class="btn btn-ghost" id="restartBtn" title="Начать задание заново">
               <span aria-hidden="true">↻</span> Заново
             </button>
-            <button type="button" class="btn btn-primary" id="nextBtn" hidden>
-              К разбору ошибок <span aria-hidden="true">→</span>
+            <button type="button" class="btn btn-ghost" id="findErrorBtn" hidden>
+              <span id="findErrorLabel">Показать ошибку</span>
+              <span class="compact-action-label" aria-hidden="true">Ошибка</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="nextBtn" aria-keyshortcuts="Enter" hidden>
+              <span id="nextLabel">К разбору ошибок</span>
+              <span class="compact-action-label" id="nextCompactLabel" aria-hidden="true">Разбор</span>
+              <kbd>Enter</kbd>
             </button>
           </div>
         </div>
       </section>
 
-      <section class="coach" aria-label="Подсказка по пальцам">
+      <section class="coach" aria-label="Следующая клавиша и подсказка по пальцам">
         <div class="coach-key">
           <div class="coach-badge" id="coachBadge">
-            <span class="coach-shift" id="coachShift">Shift</span>
-            <span class="coach-char" id="coachChar">Ф</span>
+            <span class="coach-shift" id="coachShift" aria-hidden="true" hidden>⇧</span>
+            <span class="coach-char" id="coachChar"></span>
           </div>
           <div class="coach-text">
-            <div class="coach-eyebrow">Следующая клавиша</div>
             <div class="coach-finger">
               <span class="coach-dot" id="coachDot"></span>
-              <span id="coachFinger">указательный палец левой руки</span>
+              <span><span id="coachFinger"></span> <span class="coach-hand" id="coachHand"></span></span>
             </div>
             <div class="coach-sub" id="coachSub"></div>
           </div>

@@ -493,7 +493,6 @@ html[data-theme="light"] .typing-card {
 }
 html[data-theme="light"] .compact-select { color-scheme: light; }
 .compact-select:disabled { cursor: default; color: var(--muted); }
-#sessionInsight { color: var(--text); font-size: 13px; }
 
 .text-display {
   margin-top: 8px;
@@ -525,30 +524,68 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 .typing-card.completed .typing-input { display: none; }
 
 .session-result {
-  display: grid;
-  gap: 8px;
-  margin: 8px 0 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  background: var(--panel-2);
+  display: flex;
+  flex: 1 1 230px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  line-height: 1.35;
 }
 
 .session-result h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
 }
 
-.session-result p {
+.session-insight {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.session-insight summary { display: none; }
+
+.session-insight p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
-.session-result .btn { justify-self: start; }
-.session-result > :empty { display: none; }
+.session-insight[hidden],
+.session-insight p:empty,
+.completed .status-msg:empty { display: none; }
+
+.completed .typing-footer { row-gap: 8px; }
+.completed .typing-actions { margin-left: auto; }
+.typing-actions .btn { min-height: 35px; }
+
+@media (min-width: 561px) and (max-width: 960px) {
+  .completed .typing-actions .btn { gap: 4px; padding: 6px 9px; font-size: 11px; }
+}
+
+#nextBtn kbd {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  font: 600 10px/1.4 var(--font-ui);
+  opacity: 0.8;
+}
+
+.compact-action-label { display: none; }
+
+@media (max-width: 720px) {
+  .typing-actions .compact-action-label { display: inline; }
+  .typing-actions #findErrorLabel,
+  .typing-actions #nextLabel,
+  #nextBtn kbd { display: none; }
+  .completed .typing-actions .btn { padding-inline: 9px; }
+  .session-insight summary {
+    display: inline;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
 
 .text-display > .line {
   width: max-content;
@@ -695,7 +732,6 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 }
 
 .status-msg.error { color: var(--bad); }
-.status-msg.success { color: var(--good); font-weight: 600; }
 .status-msg:empty { min-height: 0; flex-basis: 0; }
 
 .typing-actions {
@@ -744,35 +780,37 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
 .coach {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
-  padding: 11px 18px;
-  margin-top: 14px;
-  border-radius: 18px;
+  max-width: 424px;
+  padding: 2px 12px;
+  margin: 10px auto 0;
+  min-height: 70px;
+  border-radius: 14px;
   background: var(--panel);
   border: 1px solid var(--border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  min-height: 90px;
 }
 
 .coach-key {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex: 0 1 240px;
+  gap: 12px;
   min-width: 0;
 }
 
 .coach-badge {
   position: relative;
-  width: 66px;
-  height: 66px;
+  width: 42px;
+  height: 42px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: 15px;
+  border-radius: 10px;
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1;
   color: var(--current-text);
@@ -780,61 +818,44 @@ html[data-theme="light"] .compact-select { color-scheme: light; }
   background:
     linear-gradient(180deg, var(--fc-soft, rgba(94, 234, 212, 0.22)), transparent 75%),
     var(--key-bg);
-  box-shadow: 0 0 24px var(--fc-glow, rgba(94, 234, 212, 0.25)), var(--key-shadow);
+  box-shadow: 0 0 14px var(--fc-glow, rgba(94, 234, 212, 0.25)), var(--key-shadow);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 html[data-theme="light"] .coach-badge { color: #0b1324; }
 
-.coach-badge.wide { font-size: 13px; letter-spacing: 0.03em; }
+.coach-badge.wide { font: 700 10px var(--font-ui); }
 
 .coach-shift {
   position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 7px;
-  border-radius: 99px;
-  font-family: var(--font-ui);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  top: -7px;
+  right: -6px;
+  width: 17px;
+  border-radius: 6px;
+  font: 700 13px/17px var(--font-ui);
+  text-align: center;
   color: #231600;
   background: linear-gradient(135deg, #fde68a, #fbbf24);
   box-shadow: 0 3px 10px rgba(251, 191, 36, 0.32);
-  white-space: nowrap;
-}
-
-.coach-shift.hidden {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .coach-text { min-width: 0; }
 
-.coach-eyebrow {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
 .coach-finger {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 4px;
-  font-size: 15px;
+  gap: 7px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.25;
 }
 
+.coach-hand:not(:empty)::before { content: "· "; }
+
 .coach-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex: 0 0 auto;
   background: var(--fc, #5eead4);
@@ -842,11 +863,10 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
   transition: background 0.2s ease;
 }
 
-.coach-sub {
-  margin-top: 4px;
+.coach-sub:not(:empty) {
+  margin: 2px 0 0 15px;
   font-size: 12px;
   color: var(--muted);
-  min-height: 17px;
   line-height: 1.35;
 }
 
@@ -854,15 +874,13 @@ html[data-theme="light"] .coach-badge { color: #0b1324; }
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 10px;
-  border-radius: 16px;
   background: radial-gradient(circle at 50% 58%, rgba(94, 234, 212, 0.09), transparent 72%);
   flex: 0 0 auto;
 }
 
 .hand-svg {
-  width: 96px;
-  height: 112px;
+  width: 56px;
+  height: 64px;
   overflow: visible;
 }
 
@@ -1270,23 +1288,41 @@ html[data-theme="light"] .arrow-cluster .key {
 
 @media (max-width: 960px) {
   .app { padding: 16px 16px 28px; }
-  .hands { padding: 2px 6px; }
-  .hand-svg { width: 82px; height: 90px; }
 }
 
 @media (max-width: 720px) {
   .topbar { align-items: flex-start; }
   .brand-text p { font-size: 11px; }
-  .coach { flex-wrap: wrap; }
-  .hands { display: none; }
   .typing-card { padding: 14px 15px 10px; }
   .keyboard-section { padding: 11px 10px 8px; }
   .keyboard-scroll { margin-inline: -8px; }
-  .coach-badge { width: 58px; height: 58px; font-size: 22px; }
-  .coach-finger { font-size: 14px; }
 }
 
 @media (max-width: 560px) {
+  .completed .typing-actions {
+    order: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .completed .typing-actions .btn { flex: 1 1 0; justify-content: center; }
+  .completed .typing-actions #findErrorBtn[hidden] ~ #nextBtn { flex: 0 0 auto; }
+  .completed .session-result {
+    order: 1;
+    flex: 1 0 100%;
+    display: block;
+    line-height: 1.4;
+  }
+  .completed .session-result h3 { display: inline; margin-right: 8px; }
+  .session-insight { display: inline; }
+  .session-insight[open] p {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+  .coach { min-height: 64px; padding-inline: 8px; gap: 8px; }
+  .coach-key { gap: 9px; }
+  .coach-finger { font-size: 13px; }
+  .hands { gap: 2px; }
+  .hand-svg { width: clamp(36px, 11vw, 50px); height: 56px; }
   .stat { padding-inline: 4px; align-items: center; }
   .stat-label { letter-spacing: 0; }
   .stat-value { justify-content: center; row-gap: 2px; }
@@ -1294,6 +1330,12 @@ html[data-theme="light"] .arrow-cluster .key {
   #errors { margin-left: 0; }
   .typing-header { gap: 8px; align-items: flex-start; }
   .progress-wrap { flex: 1 1 100%; margin-left: 0; }
+}
+
+@media (max-width: 390px) {
+  .coach-hand { display: block; }
+  .coach-hand:not(:empty)::before { content: none; }
+  .coach-sub:not(:empty) { font-size: 11px; }
 }
 
 @media (pointer: coarse), (max-width: 560px) {
@@ -1321,9 +1363,6 @@ html[data-theme="light"] .arrow-cluster .key {
   .stats-bar { padding: 8px 0; margin-bottom: 10px; }
   .typing-card { padding: 12px 20px 9px; }
   .text-display { margin-top: 6px; line-height: 1.5; }
-  .coach { min-height: 78px; padding: 8px 16px; margin-top: 10px; }
-  .coach-badge { width: 58px; height: 58px; font-size: 23px; }
-  .hand-svg { width: 84px; height: 90px; }
   .keyboard-section { margin-top: 10px; padding-top: 10px; padding-bottom: 7px; }
   .keyboard { --key-h: clamp(32px, 3.1vw, 39px); gap: 5px; }
   .krow { gap: 5px; }

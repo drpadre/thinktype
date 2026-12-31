@@ -122,15 +122,15 @@ const SPECIAL_LABELS = {
 /* ---------- Пальцы ---------- */
 
 const FINGERS = {
-  'l-pinky':  { color: '#fb7185', short: 'мизинец Л',      full: 'мизинец левой руки' },
-  'l-ring':   { color: '#fb923c', short: 'безымянный Л',   full: 'безымянный палец левой руки' },
-  'l-middle': { color: '#facc15', short: 'средний Л',      full: 'средний палец левой руки' },
-  'l-index':  { color: '#4ade80', short: 'указательный Л', full: 'указательный палец левой руки' },
-  'thumb':    { color: '#38bdf8', short: 'большой',        full: 'большой палец' },
-  'r-index':  { color: '#2dd4bf', short: 'указательный П', full: 'указательный палец правой руки' },
-  'r-middle': { color: '#60a5fa', short: 'средний П',      full: 'средний палец правой руки' },
-  'r-ring':   { color: '#818cf8', short: 'безымянный П',   full: 'безымянный палец правой руки' },
-  'r-pinky':  { color: '#c084fc', short: 'мизинец П',      full: 'мизинец правой руки' },
+  'l-pinky':  { color: '#fb7185', name: 'Мизинец',      full: 'мизинец левой руки' },
+  'l-ring':   { color: '#fb923c', name: 'Безымянный',   full: 'безымянный палец левой руки' },
+  'l-middle': { color: '#facc15', name: 'Средний',      full: 'средний палец левой руки' },
+  'l-index':  { color: '#4ade80', name: 'Указательный', full: 'указательный палец левой руки' },
+  'thumb':    { color: '#38bdf8', name: 'Большой',      full: 'большой палец' },
+  'r-index':  { color: '#2dd4bf', name: 'Указательный', full: 'указательный палец правой руки' },
+  'r-middle': { color: '#60a5fa', name: 'Средний',      full: 'средний палец правой руки' },
+  'r-ring':   { color: '#818cf8', name: 'Безымянный',   full: 'безымянный палец правой руки' },
+  'r-pinky':  { color: '#c084fc', name: 'Мизинец',      full: 'мизинец правой руки' },
 };
 
 const FINGER_ORDER = ['l-pinky', 'l-ring', 'l-middle', 'l-index', 'thumb', 'r-index', 'r-middle', 'r-ring', 'r-pinky'];
@@ -453,7 +453,7 @@ const punctuationToggle = $('punctuationToggle');
 const statusMsg = $('statusMsg');
 const sessionResult = $('sessionResult');
 const resultTitle = $('resultTitle');
-const resultSummary = $('resultSummary');
+const sessionInsightDetails = $('sessionInsightDetails');
 const findErrorBtn = $('findErrorBtn');
 const showSpeed = createCounter($('cpm'));
 const showRhythm = createCounter($('rhythm'));
@@ -469,6 +469,7 @@ const coachShift = $('coachShift');
 const coachChar = $('coachChar');
 const coachDot = $('coachDot');
 const coachFinger = $('coachFinger');
+const coachHand = $('coachHand');
 const coachSub = $('coachSub');
 const langSwitch = $('langSwitch');
 const themeToggle = $('themeToggle');
@@ -831,7 +832,8 @@ function buildLegend() {
     const dot = document.createElement('span');
     dot.className = 'legend-dot';
     const label = document.createElement('span');
-    label.textContent = f.short;
+    const side = finger.startsWith('l-') ? ' Л' : ' П';
+    label.textContent = f.name.toLowerCase() + (finger === 'thumb' ? '' : side);
     item.appendChild(dot);
     item.appendChild(label);
     fingerLegend.appendChild(item);
@@ -998,14 +1000,14 @@ function updateHint() {
     const green = '#4ade80';
     coachBadge.style.setProperty('--fc', green);
     coachBadge.style.setProperty('--fc-soft', hexToRgba(green, 0.25));
-    coachBadge.style.setProperty('--fc-strong', hexToRgba(green, 0.7));
     coachBadge.style.setProperty('--fc-glow', hexToRgba(green, 0.3));
-    coachBadge.classList.add('wide');
+    coachBadge.classList.remove('wide');
     coachChar.textContent = '✓';
-    coachShift.classList.add('hidden');
+    coachShift.hidden = true;
     coachDot.style.setProperty('--fc', green);
-    coachFinger.textContent = 'Задание выполнено!';
-    coachSub.textContent = 'Нажмите Enter, чтобы продолжить.';
+    coachFinger.textContent = 'Задание выполнено';
+    coachHand.textContent = '';
+    coachSub.textContent = '';
     return;
   }
 
@@ -1018,30 +1020,22 @@ function updateHint() {
   const finger = FINGER_BY_CODE[info.code] || 'thumb';
   const f = FINGERS[finger];
   const color = f.color;
-
   const display = displayChar(target);
+  const left = finger.startsWith('l-');
+  const shiftHint = left ? 'Правый Shift' : 'Левый Shift';
 
-  coachBadge.style.setProperty('--fc', color);
-  coachBadge.style.setProperty('--fc-soft', hexToRgba(color, 0.26));
-  coachBadge.style.setProperty('--fc-strong', hexToRgba(color, 0.72));
-  coachBadge.style.setProperty('--fc-glow', hexToRgba(color, 0.3));
+  setFingerVars(coachBadge, finger);
   coachBadge.classList.toggle('wide', display.length > 1);
   coachChar.textContent = display;
-  coachShift.classList.toggle('hidden', !info.shift);
+  coachShift.hidden = !info.shift;
   coachDot.style.setProperty('--fc', color);
-  coachFinger.textContent = f.full;
+  coachFinger.textContent = f.name;
+  coachHand.textContent = finger === 'thumb' ? 'любая рука' : left ? 'левая' : 'правая';
 
   if (state.lang === 'ru' && /^[её]$/i.test(target)) {
-    coachSub.textContent = info.shift ? 'Подойдут «Е» и «Ё» с Shift.' : 'Подойдут «е» и «ё».';
-  } else if (info.shift) {
-    const side = finger.startsWith('l-') ? 'правой рукой' : 'левой рукой';
-    coachSub.textContent = `Удерживайте Shift ${side} и нажмите «${display}»`;
-  } else if (target === ' ') {
-    coachSub.textContent = 'Пробел — можно нажать большим пальцем любой руки';
+    coachSub.textContent = info.shift ? `${shiftHint} · Е/Ё` : 'е или ё';
   } else {
-    coachSub.textContent = state.lang === 'ru'
-      ? 'Исходная позиция: ФЫВА — ОЛДЖ'
-      : 'Исходная позиция: ASDF — JKL;';
+    coachSub.textContent = info.shift ? shiftHint : '';
   }
 
   handsContainer.querySelectorAll(`[data-finger="${finger}"]`).forEach(el => {
@@ -1058,8 +1052,7 @@ function updateHint() {
   keyboard.querySelectorAll(`.key[data-finger="${finger}"]`).forEach(k => k.classList.add('finger-target'));
 
   if (info.shift) {
-    const shiftCode = finger.startsWith('l-') ? 'ShiftRight' : 'ShiftLeft';
-    const shiftKey = findKey(shiftCode);
+    const shiftKey = findKey(left ? 'ShiftRight' : 'ShiftLeft');
     if (shiftKey) shiftKey.classList.add('shift-target');
   }
 }
@@ -1228,15 +1221,13 @@ function showNextIssue(announce = true) {
     });
     for (const [i, count] of line.misses) markIssue(state.spans[i], state.chars[i], count);
     fitExercise();
-    updateLessonHint(null);
   }
   const span = state.spans[position];
   span.classList.add('char-selected-issue');
   if (announce) {
     const char = displayChar(state.chars[position]);
-    statusMsg.className = 'status-msg';
-    statusMsg.textContent = 'Ошибка ' + (state.issueCursor + 1) + ' из ' + state.issues.length +
-      '. «' + char + '» на позиции ' + (line.offset + position + 1) + '. Неверных нажатий — ' + span.dataset.issue + '.';
+    lessonHint.textContent = 'Ошибка ' + (state.issueCursor + 1) + ' из ' + state.issues.length +
+      ' · «' + char + '» на позиции ' + (line.offset + position + 1) + ' · неверных нажатий ' + span.dataset.issue;
   }
 }
 
@@ -1249,7 +1240,7 @@ function finishSession() {
   pauseBtn.hidden = finishBtn.hidden = true;
   const metrics = sessionStats();
   updateStats(metrics);
-  if (state.limitMs) updateLessonHint(null);
+  updateLessonHint(null);
   updateHint();
 
   const errors = orderedErrors(state.errorCounts);
@@ -1267,23 +1258,25 @@ function finishSession() {
   saveJson(HISTORY_KEY, state.history);
   saveJson(ERRORLOG_KEY, state.errorLog);
 
-  resultTitle.textContent = state.limitMs || errors.length
-    ? 'Набрано символов: ' + record.chars + ' · ' + errorCountText(metrics.errors) : 'Без ошибок';
+  resultTitle.textContent = record.chars + ' симв. · ' + (metrics.errors ? errorCountText(metrics.errors) : 'без ошибок');
   $('sessionInsight').textContent = insight;
-  resultSummary.textContent = wasTraining
-    ? (errors.length ? 'Следующее задание сделает упор на символы с ошибками.' : 'Дальше будет разбор без акцента на отдельных символах.')
-    : 'Дальше будет новая тренировка.';
+  sessionInsightDetails.hidden = !insight;
+  sessionInsightDetails.open = !window.matchMedia?.('(max-width: 720px)').matches;
   findErrorBtn.hidden = !state.issues.length;
-  findErrorBtn.textContent = state.issues.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
+  const findErrorLabel = state.issues.length > 1 ? 'Следующая ошибка' : 'Показать ошибку';
+  $('findErrorLabel').textContent = findErrorLabel;
+  findErrorBtn.setAttribute('aria-label', findErrorLabel);
+  findErrorBtn.title = findErrorLabel;
   showNextIssue(false);
   sessionResult.hidden = false;
-  const arrow = makeEl('span', null, '→');
-  arrow.setAttribute('aria-hidden', 'true');
-  nextBtn.replaceChildren(wasTraining ? 'К разбору ошибок' : 'К тренировке', arrow);
+  const nextLabel = wasTraining ? 'К разбору ошибок' : 'К тренировке';
+  $('nextLabel').textContent = nextLabel;
+  $('nextCompactLabel').textContent = wasTraining ? 'Разбор' : 'Дальше';
+  nextBtn.setAttribute('aria-label', nextLabel);
+  nextBtn.title = nextLabel;
   nextBtn.hidden = false;
   restartBtn.hidden = true;
-  statusMsg.textContent = 'Сессия завершена. Нажмите Enter, чтобы продолжить.';
-  statusMsg.className = 'status-msg success';
+  statusMsg.textContent = '';
   if (document.activeElement === typingInput) nextBtn.focus({ preventScroll: true });
   typingCard.classList.add('completed');
 }
@@ -1325,6 +1318,8 @@ function startSession(keepText = false) {
   typingInput.lang = state.lang;
   typingInput.value = '';
   sessionResult.hidden = true;
+  sessionInsightDetails.hidden = true;
+  sessionInsightDetails.open = false;
   findErrorBtn.hidden = true;
   nextBtn.hidden = true;
   restartBtn.hidden = false;
@@ -1353,6 +1348,10 @@ function startLine(keepText = false) {
 function updateLessonHint(reviewMarks) {
   if (state.completed && state.limitMs && state.remaining) {
     lessonHint.textContent = 'Завершено досрочно · ' + formatDuration(state.limitMs - state.remaining) + ' из ' + state.minutes + ' мин';
+  } else if (state.completed) {
+    lessonHint.textContent = state.phase === REVIEW ? 'Дальше будет новая тренировка.' :
+      state.issues.length ? 'В следующем задании чаще встретятся символы с ошибками.' :
+        'Разбор пройдёт без акцента на отдельных символах.';
   } else if (!reviewMarks) {
     const line = state.chars.join('').toLowerCase();
     const emphasis = state.targets.filter(key => line.includes(key));

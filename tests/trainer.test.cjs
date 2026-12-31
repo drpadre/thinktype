@@ -209,7 +209,8 @@ function createTrainer({ storage = new Map(), passages = { ru: 'аб ба', en: 
   Object.assign(window, {
     document,
     performance: { now: () => time },
-    matchMedia: () => ({ matches: reducedMotion }),
+    matchMedia: query => ({ matches: query.includes('prefers-reduced-motion') ? reducedMotion :
+      query.startsWith('(max-width:') && width <= Number(query.match(/\d+/)[0]) }),
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, String(value)),
@@ -318,6 +319,8 @@ test('inline results preserve first-attempt accuracy and direct the next session
   app.stroke('б', { elapsed: 12_000 }); // A pause must not tank the rates.
   app.type(' ба');
   assert.equal(app.element('sessionResult').hidden, false);
+  assert.equal(app.element('sessionInsightDetails').open, true);
+  assert.equal(app.value('sessionInsightDetails'), app.value('sessionInsight'));
   assert.equal(app.element('nextBtn').hidden, false);
   assert.equal(app.value('progressLabel'), '100%');
   assert.equal(app.value('accuracy'), '80');
@@ -332,6 +335,7 @@ test('inline results preserve first-attempt accuracy and direct the next session
   app.stroke('Enter');
   assert.deepEqual(app.calls.at(-1), { lang: 'ru', focus: { а: 1 } });
   assert.equal(app.element('sessionResult').hidden, true);
+  assert.equal(app.element('sessionInsightDetails').hidden, true, 'the previous analysis is cleared before the next result');
   assert.equal(app.value('accuracy'), '100');
   assert.deepEqual(app.marked('char-issue', 'issue'), []);
   assert.deepEqual(app.marked('char-focus', 'reviewCount'), [[0, 'а', '1'], [4, 'а', '1']]);
@@ -822,6 +826,31 @@ test('an untouched line refits on resize and a started line retains its text and
   assert.deepEqual(app.marked('char-issue', 'issue'), []);
 });
 
+test('mobile result keeps the controls compact and opens the analysis on demand', () => {
+  const app = createTrainer({ width: 375, passages: { ru: 'аб' } });
+  assert.equal(app.value('coachChar'), 'а');
+  app.stroke('x');
+  app.type('аб');
+  assert.equal(app.element('sessionResult').hidden, false);
+  assert.equal(app.element('sessionInsightDetails').open, false);
+  assert.equal(app.element('sessionInsightDetails').hidden, false);
+  assert.equal(app.selector('#findErrorBtn').parentNode, app.selector('#nextBtn').parentNode);
+  assert.equal(app.value('statusMsg'), '');
+  assert.match(app.value('lessonHint'), /В следующем задании/);
+  app.element('sessionInsightDetails').open = true;
+  assert.equal(app.element('sessionInsightDetails').open, true, 'the full statistical observation remains available');
+  app.click('#findErrorBtn');
+  assert.match(app.value('lessonHint'), /Ошибка 1 из 1/);
+  app.click('#nextBtn');
+  assert.equal(app.element('sessionResult').hidden, true);
+  assert.equal(app.element('sessionInsightDetails').hidden, true);
+  assert.equal(app.element('sessionInsightDetails').open, false);
+
+  const clean = createTrainer({ width: 375, passages: { ru: 'а' } });
+  clean.stroke('а');
+  assert.equal(clean.element('sessionInsightDetails').hidden, true, 'the analysis affordance is omitted when there is nothing useful to show');
+});
+
 test('the result button visits each missed position once before wrapping, including repeated letters', () => {
   const passage = 'аб '.repeat(20) + 'аб';
   const app = createTrainer({ passages: { ru: passage }, width: 800 });
@@ -873,6 +902,63 @@ test('the two languages keep separate cycles even across reloads', () => {
   const reopened = createTrainer({ storage });
   reopened.click('button[data-lang="ru"]');
   assert.deepEqual(reopened.calls.at(-1), { lang: 'ru', focus: { а: 2, б: 1 } });
+});
+
+test('coach switches between fingers, both thumbs and the opposite Shift without stale hints', () => {
+  const app = createTrainer({ passages: { ru: 'а БеЁ' } });
+  const active = () => app.element('hands').querySelectorAll('.finger.active').map(el => el.dataset.finger);
+  assert.equal(app.value('coachChar'), 'а');
+  assert.equal(app.value('coachFinger'), 'Указательный');
+  assert.equal(app.value('coachHand'), 'левая');
+  assert.equal(app.value('coachSub'), '');
+  assert.deepEqual(active(), ['l-index']);
+
+  app.stroke('а');
+  assert.equal(app.value('coachChar'), 'Пробел');
+  assert.equal(app.value('coachHand'), 'любая рука');
+  assert.deepEqual(active(), ['thumb', 'thumb']);
+  app.stroke(' ');
+  assert.equal(app.value('coachHand'), 'правая');
+  assert.equal(app.value('coachSub'), 'Левый Shift');
+  assert.equal(app.element('coachShift').hidden, false);
+  assert.equal(app.selector('.shift-target').dataset.code, 'ShiftLeft');
+  assert.deepEqual(active(), ['r-middle']);
+
+  app.stroke('Б', { shiftKey: true });
+  assert.equal(app.value('coachSub'), 'е или ё');
+  assert.equal(app.element('coachShift').hidden, true);
+  assert.equal(app.selector('.shift-target'), null);
+  app.nativeInput('ё');
+  assert.equal(app.value('coachSub'), 'Правый Shift · Е/Ё');
+  assert.equal(app.selector('.shift-target').dataset.code, 'ShiftRight');
+  assert.deepEqual(active(), ['l-index']);
+
+  app.nativeInput('Е');
+  assert.equal(app.value('coachChar'), '✓');
+  assert.equal(app.value('coachHand'), '');
+  assert.equal(app.value('coachSub'), '');
+  assert.equal(app.element('coachShift').hidden, true);
+  assert.equal(app.selector('.shift-target'), null);
+  assert.deepEqual(active(), []);
+  app.click('#nextBtn');
+  assert.equal(app.value('coachChar'), 'а');
+  assert.deepEqual(active(), ['l-index']);
+});
+
+test('English hints clear Shift when the next character is lowercase or the line restarts', () => {
+  const app = createTrainer({ passages: { ru: 'аб', en: 'jFe' } });
+  app.click('button[data-lang="en"]');
+  app.stroke('j');
+  assert.equal(app.value('coachSub'), 'Правый Shift');
+  app.click('#restartBtn');
+  assert.equal(app.value('coachHand'), 'правая');
+  assert.equal(app.value('coachSub'), '');
+  assert.equal(app.element('coachShift').hidden, true);
+  app.stroke('j');
+  app.stroke('F', { shiftKey: true });
+  assert.equal(app.value('coachChar'), 'e');
+  assert.equal(app.value('coachSub'), '');
+  assert.equal(app.element('coachShift').hidden, true);
 });
 
 test('mobile input accepts same-case е and ё in both directions and rejects paste', () => {
